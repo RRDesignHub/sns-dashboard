@@ -99,6 +99,7 @@ export const AddStudent = () => {
       gender: "Male",
       bloodGroup: "A+",
       religion: "Islam",
+      admissionFee: 1000,
     },
     mode: "onTouched",
   });
@@ -144,6 +145,8 @@ export const AddStudent = () => {
         "mobileNo",
         "dateOfBirth",
       ];
+    } else if (currentStep === 2) {
+      fields = ["gender", "religion", "admissionFee"];
     }
 
     const ok = await trigger(fields);
@@ -151,7 +154,6 @@ export const AddStudent = () => {
   };
 
   const prevStep = () => setCurrentStep((s) => Math.max(s - 1, 0));
-
   const onSubmit = async (data: StudentFormData) => {
     if (imageFile && imageFile.size >= 40000) return;
 
@@ -168,15 +170,17 @@ export const AddStudent = () => {
         photoURL = await imageUpload(imageFile);
       }
 
+      // ✅ REMOVED: studentID generation.
+      // The server will generate it (SN-2025-0001) to prevent duplicates.
       const studentData = {
         ...data,
-        studentID: `SN-${data.session}${
-          data.birthRegNo.toString().slice(-4) || String(Date.now()).slice(-4)
-        }`,
         image: photoURL || "https://i.ibb.co.com/V0jk4tCT/images.png",
         classRoll: data.classRoll.toString(),
         mobileNo: parseInt(data.mobileNo),
         groupName: showGroup ? data.groupName : "",
+
+        birthRegNo: data.birthRegNo ? data.birthRegNo.toString().trim() : "",
+        admissionFee: Number(data.admissionFee),
       };
 
       const { data: response } = await axiosSecure.post(
@@ -184,24 +188,33 @@ export const AddStudent = () => {
         studentData,
       );
 
+      // ✅ Info Alert: Triggered when server finds a duplicate roll or birthRegNo
       if (response?.message && !response.insertedId) {
         Swal.fire({
           position: "center",
           icon: "info",
           title: response.message,
           showConfirmButton: false,
-          timer: 1800,
+          timer: 2500,
         });
       }
 
+      // ✅ Success Alert: Triggered when student is created successfully
       if (response.insertedId) {
         Swal.fire({
           position: "center",
           icon: "success",
-          title: `${data.studentName} এর তথ্য সফলভাবে যুক্ত হয়েছে!`,
+          title: "সফলভাবে যুক্ত হয়েছে!",
+          // Display the server-generated Student ID to the user
+          html: `
+            <b>${data.studentName}</b> এর তথ্য সফলভাবে যুক্ত হয়েছে!<br/>
+            রেজিস্ট্রেশন নং: <strong style="color: #166534">${response.studentID}</strong>
+          `,
           showConfirmButton: false,
-          timer: 1800,
+          timer: 3000, // Increased slightly so admin can read the ID
         });
+
+        // Reset form
         reset();
         setImageFile(null);
         setImagePreview("");
@@ -221,19 +234,22 @@ export const AddStudent = () => {
     }
   };
 
-  const handleFinalSubmit = () => {
-    trigger().then((valid) => {
-      if (valid) {
-        handleSubmit(onSubmit)();
-      } else {
-        Swal.fire({
-          icon: "warning",
-          title: "তথ্য অসম্পূর্ণ",
-          text: "সমস্ত প্রয়োজনীয় তথ্য সঠিকভাবে পূরণ করুন।",
-          confirmButtonColor: "#166534",
-        });
-      }
-    });
+  // ✅ Simplified handleFinalSubmit using async/await for cleaner logic
+  const handleFinalSubmit = async () => {
+    // trigger() with no arguments validates ALL fields in the form
+    const isValid = await trigger();
+
+    if (isValid) {
+      // If valid, proceed with submission
+      handleSubmit(onSubmit)();
+    } else {
+      Swal.fire({
+        icon: "warning",
+        title: "তথ্য অসম্পূর্ণ",
+        text: "সমস্ত প্রয়োজনীয় তথ্য সঠিকভাবে পূরণ করুন।",
+        confirmButtonColor: "#166534",
+      });
+    }
   };
 
   const isFieldError = (field: keyof StudentFormData) => errors[field]?.message;
@@ -697,6 +713,29 @@ export const AddStudent = () => {
                       )}
                     </div>
                   </div>
+                </div>
+
+                {/* Admission Fee */}
+                <div className={styles.fieldGroup}>
+                  <label>
+                    ভর্তি ফি (টাকা) <span className={styles.required}>*</span>
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    defaultValue={1000}
+                    placeholder="যেমন: 1000"
+                    {...register("admissionFee", {
+                      required: "ভর্তি ফি আবশ্যক",
+                      min: { value: 0, message: "ফি ০ এর কম হতে পারে না" },
+                    })}
+                    className={styles.input}
+                  />
+                  {isFieldError("admissionFee") && (
+                    <small className={styles.errorText}>
+                      {isFieldError("admissionFee")}
+                    </small>
+                  )}
                 </div>
               </div>
             </div>

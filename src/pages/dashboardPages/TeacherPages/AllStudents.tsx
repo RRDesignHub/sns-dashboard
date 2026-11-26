@@ -1,5 +1,447 @@
-const AllStudents = () => {
-  return <div>All Students Page</div>;
+import React, { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  FaSearch,
+  FaTrash,
+  FaPrint,
+  FaUser,
+  FaFilter,
+  FaRedo,
+  FaEdit,
+  FaInfoCircle,
+  FaGraduationCap,
+  FaCalendarAlt,
+} from "react-icons/fa";
+import { MdClass } from "react-icons/md";
+import { useAxiosSecure } from "../../../hooks/useAxiosSecure"; // Adjust path if needed
+import styles from "../../../styles/DashboardPages/AllStudents.module.scss";
+import Swal from "sweetalert2";
+import { useNavigate } from "react-router-dom";
+
+// Type based on your backend
+interface Student {
+  _id: string;
+  studentID: string;
+  studentName: string;
+  className: string;
+  classRoll: string;
+  dateOfBirth: string;
+  mobileNo: number;
+  gender: string;
+  image: string;
+  religion: string;
+  session: string; // ✅ Added session
+}
+
+const AllStudents: React.FC = () => {
+  const axiosSecure = useAxiosSecure();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  // Available academic years (Last 5 years including current)
+  const academicYears = Array.from({ length: 5 }, (_, i) =>
+    (new Date().getFullYear() - i).toString(),
+  );
+
+  // Filter States
+  const [filters, setFilters] = useState({
+    className: "",
+    session: new Date().getFullYear().toString(), // ✅ Default to current year
+    gender: "all",
+    religion: "all",
+    searchQuery: "",
+  });
+
+  // State to trigger the fetch (Search button)
+  const [searchParams, setSearchParams] = useState<any>(null);
+
+  const classes = [
+    { id: "Play", name: "Play" },
+    { id: "Nursery", name: "Nursery" },
+    { id: "1", name: "Class 1" },
+    { id: "2", name: "Class 2" },
+    { id: "3", name: "Class 3" },
+    { id: "4", name: "Class 4" },
+    { id: "5", name: "Class 5" },
+    { id: "6", name: "Class 6" },
+    { id: "7", name: "Class 7" },
+    { id: "8", name: "Class 8" },
+    { id: "9", name: "Class 9" },
+    { id: "10", name: "Class 10" },
+  ];
+
+  // Fetch Students
+  const { data: students = [], isLoading } = useQuery({
+    queryKey: ["students", searchParams],
+    queryFn: async () => {
+      if (!searchParams) return [];
+      const { data } = await axiosSecure.get("/api/students", {
+        params: searchParams,
+      });
+      return data.data || [];
+    },
+    enabled: !!searchParams, // Only fetch if searchParams is set
+  });
+
+  // Handle Search
+  const handleSearch = () => {
+    if (!filters.className) {
+      Swal.fire(
+        "সতর্কতা!",
+        "অনুগ্রহ করে অন্তত একটি শ্রেণি নির্বাচন করুন।",
+        "warning",
+      );
+      return;
+    }
+    setSearchParams(filters);
+  };
+
+  // Handle Remove All Filters
+  const handleRemoveFilters = () => {
+    setFilters({
+      className: "",
+      session: new Date().getFullYear().toString(),
+      gender: "all",
+      religion: "all",
+      searchQuery: "",
+    });
+    setSearchParams(null); // This clears the table
+  };
+
+  // Delete Mutation
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { data } = await axiosSecure.delete(`/api/students/${id}`);
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["students"] });
+      Swal.fire("সফল!", "শিক্ষার্থীর তথ্য মুছে ফেলা হয়েছে।", "success");
+    },
+    onError: (error: any) => {
+      Swal.fire(
+        "ত্রুটি!",
+        error.response?.data?.message || "মুছতে ব্যর্থ হয়েছে।",
+        "error",
+      );
+    },
+  });
+
+  const handleDelete = (student: Student) => {
+    Swal.fire({
+      title: "আপনি কি নিশ্চিত?",
+      text: `${student.studentName} এর তথ্য স্থায়ীভাবে মুছে যাবে!`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#dc2626",
+      cancelButtonColor: "#16a34a",
+      confirmButtonText: "হ্যাঁ, মুছুন",
+      cancelButtonText: "বাতিল করুন",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        deleteMutation.mutate(student._id);
+      }
+    });
+  };
+
+  // Print Function
+  const handlePrint = () => {
+    if (students.length === 0) {
+      Swal.fire("সতর্কতা!", "প্রিন্ট করার জন্য কোনো ডাটা নেই।", "warning");
+      return;
+    }
+
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      Swal.fire("ত্রুটি!", "পপ-আপ ব্লকার বন্ধ করুন।", "error");
+      return;
+    }
+
+    const tableRows = students
+      .map(
+        (stu, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${stu.classRoll}</td>
+        <td>${stu.studentName}</td>
+        <td>${stu.dateOfBirth}</td>
+        <td>${stu.mobileNo}</td>
+      </tr>
+    `,
+      )
+      .join("");
+
+    const html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>শিক্ষার্থী তালিকা - ${filters.className} (${filters.session})</title>
+        <style>
+          body { font-family: 'Nikosh', Arial, sans-serif; padding: 20px; }
+          h2 { text-align: center; margin-bottom: 5px; }
+          p { text-align: center; margin-bottom: 20px; color: #555; font-size: 14px; }
+          table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+          th, td { border: 1px solid #000; padding: 8px; text-align: center; font-size: 14px; }
+          th { background-color: #f2f2f2; }
+          @media print {
+            @page { size: A4 landscape; margin: 10mm; }
+          }
+        </style>
+      </head>
+      <body>
+        <h2>শিক্ষার্থী তালিকা</h2>
+        <p>শ্রেণি: ${filters.className} | শিক্ষাবর্ষ: ${filters.session} | মোট শিক্ষার্থী: ${students.length} জন</p>
+        <table>
+          <thead>
+            <tr>
+              <th>ক্রমিক</th>
+              <th>রোল</th>
+              <th>শিক্ষার্থীর নাম</th>
+              <th>জন্ম তারিখ</th>
+              <th>মোবাইল নম্বর</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tableRows}
+          </tbody>
+        </table>
+      </body>
+      </html>
+    `;
+
+    printWindow.document.write(html);
+    printWindow.document.close();
+    printWindow.onload = () => {
+      printWindow.print();
+    };
+  };
+
+  return (
+    <div className={styles.studentListPage}>
+      {/* ========== HERO SECTION (Matches AddStudent) ========== */}
+      <div className={styles.hero}>
+        <h1 className={styles.heroTitle}>শিক্ষার্থী তালিকা</h1>
+        <p className={styles.heroSubtitle}>
+          ফিল্টার ব্যবহার করে শিক্ষার্থীদের তথ্য খুঁজুন এবং ব্যবস্থাপনা করুন
+        </p>
+        <div className={styles.heroDecor}></div>
+      </div>
+
+      {/* ========== FILTER SECTION ========== */}
+      <div className={styles.filterSection}>
+        <div className={styles.filterCard}>
+          <h3 className={styles.filterTitle}>
+            <FaFilter /> ফিল্টার ও সার্চ
+          </h3>
+
+          <div className={styles.filterGrid}>
+            <div className={styles.filterGroup}>
+              <label>
+                <MdClass /> শ্রেণি <span className={styles.required}>*</span>
+              </label>
+              <select
+                value={filters.className}
+                onChange={(e) =>
+                  setFilters({ ...filters, className: e.target.value })
+                }
+                className={styles.filterSelect}
+              >
+                <option value="">-- শ্রেণি নির্বাচন করুন --</option>
+                {classes.map((cls) => (
+                  <option key={cls.id} value={cls.id}>
+                    {cls.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className={styles.filterGroup}>
+              <label>
+                <FaCalendarAlt /> শিক্ষাবর্ষ{" "}
+                <span className={styles.required}>*</span>
+              </label>
+              <select
+                value={filters.session}
+                onChange={(e) =>
+                  setFilters({ ...filters, session: e.target.value })
+                }
+                className={styles.filterSelect}
+              >
+                {academicYears.map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className={styles.filterGroup}>
+              <label>
+                <FaUser /> লিঙ্গ
+              </label>
+              <select
+                value={filters.gender}
+                onChange={(e) =>
+                  setFilters({ ...filters, gender: e.target.value })
+                }
+                className={styles.filterSelect}
+              >
+                <option value="all">সবাই</option>
+                <option value="Male">ছেলে</option>
+                <option value="Female">মেয়ে</option>
+              </select>
+            </div>
+
+            <div className={styles.filterGroup}>
+              <label>
+                <FaInfoCircle /> ধর্ম
+              </label>
+              <select
+                value={filters.religion}
+                onChange={(e) =>
+                  setFilters({ ...filters, religion: e.target.value })
+                }
+                className={styles.filterSelect}
+              >
+                <option value="all">সবাই</option>
+                <option value="Islam">ইসলাম</option>
+                <option value="Hindu">হিন্দু</option>
+                <option value="Christian">খ্রিস্টান</option>
+                <option value="Buddhist">বৌদ্ধ</option>
+              </select>
+            </div>
+
+            <div className={styles.filterGroup}>
+              <label>
+                <FaSearch /> সার্চ (আইডি / রোল / নাম)
+              </label>
+              <input
+                type="text"
+                placeholder="যেমন: SN-2026-0001 বা Rahim"
+                value={filters.searchQuery}
+                onChange={(e) =>
+                  setFilters({ ...filters, searchQuery: e.target.value })
+                }
+                className={styles.filterInput}
+              />
+            </div>
+          </div>
+
+          <div className={styles.filterActions}>
+            <button className={styles.searchBtn} onClick={handleSearch}>
+              <FaSearch /> খুঁজুন
+            </button>
+            <button className={styles.clearBtn} onClick={handleRemoveFilters}>
+              <FaRedo /> ফিল্টার মুছুন
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ========== RESULTS SECTION ========== */}
+      {searchParams && (
+        <div className={styles.resultsSection}>
+          <div className={styles.resultsHeader}>
+            <h3>
+              শ্রেণি: {filters.className} | শিক্ষাবর্ষ: {filters.session}
+              <span className={styles.resultCount}>
+                {students.length} জন শিক্ষার্থী
+              </span>
+            </h3>
+
+            <button className={styles.printBtnTop} onClick={handlePrint}>
+              <FaPrint /> তালিকা প্রিন্ট
+            </button>
+          </div>
+
+          {isLoading ? (
+            <div className={styles.loading}>লোড হচ্ছে...</div>
+          ) : students.length === 0 ? (
+            <div className={styles.emptyState}>
+              <FaInfoCircle />
+              <p>কোন শিক্ষার্থী পাওয়া যায়নি</p>
+              <p className={styles.emptyHint}>
+                ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন
+              </p>
+            </div>
+          ) : (
+            <div className={styles.tableContainer}>
+              <div className={styles.tableWrapper}>
+                <table className={styles.studentTable}>
+                  <thead>
+                    <tr>
+                      <th>ছবি</th>
+                      <th>রোল</th>
+                      <th>নাম</th>
+                      <th>জন্ম তারিখ</th>
+                      <th>মোবাইল</th>
+                      <th>অ্যাকশন</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {students.map((student: Student) => (
+                      <tr key={student._id}>
+                        <td className={styles.imgCell}>
+                          <img
+                            src={
+                              student.image ||
+                              "https://i.ibb.co.com/V0jk4tCT/images.png"
+                            }
+                            alt="Student"
+                            className={styles.studentImg}
+                          />
+                        </td>
+                        <td className={styles.rollCell}>{student.classRoll}</td>
+                        <td className={styles.nameCell}>
+                          {student.studentName} <br />
+                          <small>{student.studentID}</small>
+                        </td>
+                        <td>{student.dateOfBirth}</td>
+                        <td>{student.mobileNo}</td>
+                        <td>
+                          <div className={styles.actionButtons}>
+                            <button
+                              className={styles.detailsBtn}
+                              title="বিস্তারিত দেখুন"
+                              onClick={() =>
+                                navigate(
+                                  `/dashboard/student-details/${student.studentID}`,
+                                )
+                              }
+                            >
+                              <FaInfoCircle />
+                            </button>
+                            <button
+                              className={styles.editBtn}
+                              title="তথ্য আপডেট করুন"
+                              onClick={() =>
+                                navigate(
+                                  `/dashboard/update-student/${student.studentID}`,
+                                )
+                              }
+                            >
+                              <FaEdit />
+                            </button>
+                            <button
+                              className={styles.deleteBtn}
+                              title="মুছে ফেলুন"
+                              onClick={() => handleDelete(student)}
+                            >
+                              <FaTrash />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
 };
 
 export default AllStudents;

@@ -15,4 +15,5 @@ export interface StudentFormData {
   gender: "Male" | "Female";
   bloodGroup: string;
   religion: string;
+  admissionFee: number;
 }
