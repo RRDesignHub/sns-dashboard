@@ -9,7 +9,6 @@ import {
   FaRedo,
   FaEdit,
   FaInfoCircle,
-  FaGraduationCap,
   FaCalendarAlt,
 } from "react-icons/fa";
 import { MdClass } from "react-icons/md";
@@ -139,7 +138,7 @@ const AllStudents: React.FC = () => {
       cancelButtonText: "বাতিল করুন",
     }).then((result) => {
       if (result.isConfirmed) {
-        deleteMutation.mutate(student._id);
+        deleteMutation.mutate(student.studentID);
       }
     });
   };
