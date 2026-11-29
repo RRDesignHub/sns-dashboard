@@ -109,8 +109,8 @@ const AllStudents: React.FC = () => {
 
   // Delete Mutation
   const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { data } = await axiosSecure.delete(`/api/students/${id}`);
+    mutationFn: async (studentID: string) => {
+      const { data } = await axiosSecure.delete(`/api/students/${studentID}`);
       return data;
     },
     onSuccess: () => {
