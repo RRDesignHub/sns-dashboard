@@ -39,6 +39,10 @@ const AddStudent = lazy(
 const AllStudents = lazy(
   () => import("./pages/dashboardPages/TeacherPages/AllStudents"),
 );
+
+const AdmissionSlip = lazy(
+  () => import("./pages/dashboardPages/TeacherPages/AddmissionSlipPage"),
+);
 const CreateResult = lazy(
   () => import("./pages/dashboardPages/TeacherPages/CreateResult"),
 );
@@ -111,6 +115,7 @@ function App() {
                   {/* teacher routes */}
                   <Route path="add-student" element={<AddStudent />} />
                   <Route path="all-students" element={<AllStudents />} />
+                  <Route path="admission-slips" element={<AdmissionSlip />} />
                   <Route path="create-result" element={<CreateResult />} />
                   <Route path="manage-subjects" element={<ManageSubjects />} />
                   <Route

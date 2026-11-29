@@ -23,7 +23,7 @@ import {
   MdOutlineAddchart,
   MdReceipt,
 } from "react-icons/md";
-import { PiUsersFourFill } from "react-icons/pi";
+import { PiReceiptFill, PiUsersFourFill } from "react-icons/pi";
 import { RiBookShelfFill } from "react-icons/ri";
 import { TiUserAdd } from "react-icons/ti";
 import { AiOutlineTransaction } from "react-icons/ai";
@@ -126,6 +126,11 @@ const SidebarNav = () => {
           name: "সকল শিক্ষার্থী",
           path: "/dashboard/all-students",
           icon: PiUsersFourFill,
+        },
+        {
+          name: "ভর্তি নিশ্চয়ন স্লিপ",
+          path: "/dashboard/admission-slips", // Adjust this path to match your Route
+          icon: PiReceiptFill,
         },
       ],
     },

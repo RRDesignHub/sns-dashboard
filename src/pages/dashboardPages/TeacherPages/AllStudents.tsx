@@ -16,20 +16,28 @@ import { useAxiosSecure } from "../../../hooks/useAxiosSecure"; // Adjust path i
 import styles from "../../../styles/DashboardPages/AllStudents.module.scss";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
+import { format } from "date-fns";
 
 // Type based on your backend
 interface Student {
   _id: string;
   studentID: string;
+  section: "primary" | "higher";
   studentName: string;
   className: string;
   classRoll: string;
+  groupName?: string;
   dateOfBirth: string;
   mobileNo: number;
   gender: string;
   image: string;
   religion: string;
-  session: string; // ✅ Added session
+  session: string;
+  fatherName: string;
+  motherName: string;
+  birthRegNo?: string;
+  address?: string;
+  bloodGroup: "A+" | "A-" | "B+" | "B-" | "O+" | "O-" | "AB+" | "AB-";
 }
 
 const AllStudents: React.FC = () => {
@@ -53,7 +61,7 @@ const AllStudents: React.FC = () => {
 
   // State to trigger the fetch (Search button)
   const [searchParams, setSearchParams] = useState<any>(null);
-
+  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const classes = [
     { id: "Play", name: "Play" },
     { id: "Nursery", name: "Nursery" },
@@ -80,6 +88,13 @@ const AllStudents: React.FC = () => {
       return data.data || [];
     },
     enabled: !!searchParams, // Only fetch if searchParams is set
+  });
+
+  // ✅ 2. Sort students by roll before rendering
+  const sortedStudents = [...students].sort((a, b) => {
+    const rollA = parseInt(a.classRoll) || 0;
+    const rollB = parseInt(b.classRoll) || 0;
+    return rollA - rollB;
   });
 
   // Handle Search
@@ -378,7 +393,7 @@ const AllStudents: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {students.map((student: Student) => (
+                    {sortedStudents.map((student: Student) => (
                       <tr key={student._id}>
                         <td className={styles.imgCell}>
                           <img
@@ -402,11 +417,7 @@ const AllStudents: React.FC = () => {
                             <button
                               className={styles.detailsBtn}
                               title="বিস্তারিত দেখুন"
-                              onClick={() =>
-                                navigate(
-                                  `/dashboard/student-details/${student.studentID}`,
-                                )
-                              }
+                              onClick={() => setSelectedStudent(student)}
                             >
                               <FaInfoCircle />
                             </button>
@@ -437,6 +448,107 @@ const AllStudents: React.FC = () => {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* ========== STUDENT DETAILS MODAL ========== */}
+      {selectedStudent && (
+        <div
+          className={styles.modalOverlay}
+          onClick={() => setSelectedStudent(null)}
+        >
+          <div
+            className={styles.modalContent}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* 🟢 Golden-Green Header */}
+            <div className={styles.modalHeader}>
+              <div className={styles.headerTitle}>
+                <FaInfoCircle /> শিক্ষার্থীর বিস্তারিত
+              </div>
+              <button
+                className={styles.closeBtn}
+                onClick={() => setSelectedStudent(null)}
+              >
+                &times;
+              </button>
+            </div>
+
+            {/* 👤 Hero Profile Section */}
+            <div className={styles.modalHero}>
+              <div className={styles.imageFrame}>
+                <img
+                  src={
+                    selectedStudent.image ||
+                    "https://i.ibb.co.com/V0jk4tCT/images.png"
+                  }
+                  alt="Student"
+                />
+              </div>
+              <div className={styles.heroInfo}>
+                <h2>{selectedStudent.studentName}</h2>
+                <div className={styles.badgeRow}>
+                  <span className={styles.idBadge}>
+                    আইডি: {selectedStudent.studentID}
+                  </span>
+                  <span className={styles.classBadge}>
+                    শ্রেণি: {selectedStudent.className} | রোল:{" "}
+                    {selectedStudent.classRoll}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* 📊 Details Grid */}
+            <div className={styles.modalBody}>
+              <div className={styles.detailsGrid}>
+                <div className={styles.detailCard}>
+                  <span className={styles.detailLabel}>পিতার নাম</span>
+                  <span className={styles.detailValue}>
+                    {selectedStudent.fatherName}
+                  </span>
+                </div>
+                <div className={styles.detailCard}>
+                  <span className={styles.detailLabel}>মাতার নাম</span>
+                  <span className={styles.detailValue}>
+                    {selectedStudent.motherName}
+                  </span>
+                </div>
+
+                {/* ✅ DOB formatted here */}
+                <div className={styles.detailCard}>
+                  <span className={styles.detailLabel}>জন্ম তারিখ</span>
+                  <span className={styles.detailValue}>
+                    {selectedStudent.dateOfBirth
+                      ? format(
+                          new Date(selectedStudent.dateOfBirth),
+                          "dd MMM yyyy",
+                        )
+                      : "প্রযোজ্য নয়"}
+                  </span>
+                </div>
+
+                <div className={styles.detailCard}>
+                  <span className={styles.detailLabel}>মোবাইল নম্বর</span>
+                  <span className={styles.detailValue}>
+                    +0880{selectedStudent.mobileNo}
+                  </span>
+                </div>
+                <div className={styles.detailCard}>
+                  <span className={styles.detailLabel}>জন্ম নিবন্ধন নং</span>
+                  <span className={styles.detailValue}>
+                    {selectedStudent.birthRegNo || "প্রযোজ্য নয়"}
+                  </span>
+                </div>
+                <div className={styles.detailCard}>
+                  <span className={styles.detailLabel}>বিভাগ</span>
+                  <span className={styles.detailValue}>
+                    {selectedStudent.groupName || "প্রযোজ্য নয়"}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
