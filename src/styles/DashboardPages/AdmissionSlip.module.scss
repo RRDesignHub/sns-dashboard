@@ -129,6 +129,38 @@
   &:hover { background: $color-gray-100; }
 }
 
+.resultsHeader {
+  padding: $spacing-4 $spacing-5;
+  background: $color-gray-50;
+  border-bottom: 2px solid $color-primary-100;
+  display: flex;            /* ✅ Added */
+  justify-content: space-between; /* ✅ Added */
+  align-items: center;      /* ✅ Added */
+  flex-wrap: wrap;          /* ✅ Added */
+  gap: $spacing-3;          /* ✅ Added */
+  
+  h3 { margin: 0; font-size: $font-md; color: $color-primary-900; }
+}
+
+/* ✅ New Style for Print All Button */
+.printAllBtn {
+  @include flex(row, center, center, $spacing-2);
+  background: linear-gradient(135deg, $color-primary-700, $color-primary-600);
+  color: $color-white;
+  border: none;
+  padding: $spacing-2 $spacing-4;
+  border-radius: $radius-md;
+  font-size: $font-sm;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: all $transition-base;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba($color-primary-700, 0.3);
+  }
+}
+
 /* Table */
 .resultsSection {
   background: $color-white;

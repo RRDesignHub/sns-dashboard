@@ -31,6 +31,77 @@ interface AdmissionSlip {
   image: string;
 }
 
+// ✅ Helper to convert numbers to English words for the receipt
+const numberToWords = (num: number): string => {
+  if (num === 0) return "Zero Taka Only";
+  const a = [
+    "",
+    "One ",
+    "Two ",
+    "Three ",
+    "Four ",
+    "Five ",
+    "Six ",
+    "Seven ",
+    "Eight ",
+    "Nine ",
+    "Ten ",
+    "Eleven ",
+    "Twelve ",
+    "Thirteen ",
+    "Fourteen ",
+    "Fifteen ",
+    "Sixteen ",
+    "Seventeen ",
+    "Eighteen ",
+    "Nineteen ",
+  ];
+  const b = [
+    "",
+    "",
+    "Twenty",
+    "Thirty",
+    "Forty",
+    "Fifty",
+    "Sixty",
+    "Seventy",
+    "Eighty",
+    "Ninety",
+  ];
+  const numStr = num.toString();
+  if (numStr.length > 9) return "Amount too large";
+
+  const n = ("000000000" + numStr)
+    .substr(-9)
+    .match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
+  if (!n) return "";
+
+  let str = "";
+  str +=
+    n[1] !== "00"
+      ? (a[Number(n[1])] || b[n[1][0]] + " " + a[n[1][1]]) + "Crore "
+      : "";
+  str +=
+    n[2] !== "00"
+      ? (a[Number(n[2])] || b[n[2][0]] + " " + a[n[2][1]]) + "Lakh "
+      : "";
+  str +=
+    n[3] !== "00"
+      ? (a[Number(n[3])] || b[n[3][0]] + " " + a[n[3][1]]) + "Thousand "
+      : "";
+  str +=
+    n[4] !== "0"
+      ? (a[Number(n[4])] || b[n[4][0]] + " " + a[n[4][1]]) + "Hundred "
+      : "";
+  str +=
+    n[5] !== "00"
+      ? (str !== "" ? "and " : "") +
+        (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]])
+      : "";
+
+  return str.trim() + " Taka Only";
+};
+
 const AdmissionSlips: React.FC = () => {
   const axiosSecure = useAxiosSecure();
 
@@ -76,7 +147,124 @@ const AdmissionSlips: React.FC = () => {
     setSearchParams(null);
   };
 
-  // ✅ Print Function (A5 Layout matching the Admit Card)
+  // ✅ 1. NEW: Function to print the full A4 list with Total
+  const handlePrintAll = () => {
+    if (slips.length === 0) {
+      Swal.fire("সতর্কতা!", "প্রিন্ট করার জন্য কোনো ডাটা নেই।", "warning");
+      return;
+    }
+
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) return;
+
+    // Sort by class, then by roll
+    const sortedSlips = [...slips].sort((a, b) => {
+      if (a.className !== b.className)
+        return a.className.localeCompare(b.className);
+      return (parseInt(a.classRoll) || 0) - (parseInt(b.classRoll) || 0);
+    });
+
+    // Calculate Total Fee
+    const totalAmount = sortedSlips.reduce((sum, slip) => sum + slip.amount, 0);
+
+    const tableRows = sortedSlips
+      .map(
+        (slip, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td style="text-align: left;">${slip.studentName}</td>
+        <td>${slip.className}</td>
+        <td>${slip.classRoll}</td>
+        <td>0${slip.mobileNo}</td>
+        <td style="text-align: right; font-weight: bold;">${slip.amount} ৳</td>
+      </tr>
+    `,
+      )
+      .join("");
+
+    const html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>ভর্তি তালিকা - ${dateFilter ? dateFilter : "সকল"}</title>
+        <style>
+          @page { size: A4 portrait; margin: 15mm; }
+          * { margin: 0; padding: 0; box-sizing: border-box; }
+          body { font-family: 'Nikosh', Arial, sans-serif; color: #000; background: white; }
+          
+          /* Header */
+          .header { display: flex; align-items: center; justify-content: center; gap: 15px; border-bottom: 2px solid #166534; padding-bottom: 10px; margin-bottom: 15px; }
+          .header-logo { height: 60px; }
+          .header-text { text-align: center; }
+          .header-text h1 { font-size: 22px; font-weight: bold; color: #166534; }
+          .header-text p { font-size: 12px; color: #555; }
+          
+          .info-text { text-align: center; font-size: 16px; font-weight: bold; margin-bottom: 15px; }
+
+          /* Table */
+          table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+          th, td { border: 1px solid #166534; padding: 8px; text-align: center; font-size: 13px; }
+          th { background-color: #f0fdf4; color: #166534; font-weight: bold; }
+          
+          tfoot td { background-color: #f9f9f9; font-weight: bold; font-size: 14px; }
+
+          /* Signatures */
+          .signatures { display: flex; justify-content: space-between; margin-top: 50px; padding: 0 30px; }
+          .sig-box { text-align: center; width: 150px; }
+          .sig-line { border-top: 1px solid #000; margin-bottom: 5px; }
+          .sig-text { font-size: 12px; font-weight: bold; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <img src="/logob.png" class="header-logo" alt="Logo" />
+          <div class="header-text">
+            <h1>Shah Neyamat (RH:) KG & High School</h1>
+            <p>Karnaphuli, Chattogram || ESTD: 2004</p>
+          </div>
+        </div>
+
+        <div class="info-text">
+          ভর্তি তালিকা ${dateFilter ? `| তারিখ: ${format(new Date(dateFilter), "dd MMM yyyy")}` : ""}
+          ${classFilter ? `| শ্রেণি: ${classFilter}` : ""}
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th width="8%">ক্রমিক</th>
+              <th width="30%">শিক্ষার্থীর নাম</th>
+              <th width="15%">শ্রেণি</th>
+              <th width="12%">রোল</th>
+              <th width="15%">মোবাইল</th>
+              <th width="20%">ভর্তি ফি</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tableRows}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="5" style="text-align: right; padding-right: 15px;">সর্বমোট ভর্তি ফি:</td>
+              <td style="text-align: right;">${totalAmount} ৳</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="signatures">
+          <div class="sig-box"><div class="sig-line"></div><div class="sig-text">অভিভাবকের স্বাক্ষর</div></div>
+          <div class="sig-box"><div class="sig-line"></div><div class="sig-text">প্রধান শিক্ষকের স্বাক্ষর</div></div>
+        </div>
+      </body>
+      </html>
+    `;
+
+    printWindow.document.write(html);
+    printWindow.document.close();
+    printWindow.onload = () => printWindow.print();
+  };
+
+  // ✅ Print Function (A5 Landscape Layout)
   const handlePrint = (slip: AdmissionSlip) => {
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
@@ -90,6 +278,9 @@ const AdmissionSlips: React.FC = () => {
       : "প্রযোজ্য নয়";
     const formattedPaidAt = format(new Date(slip.paidAt), "dd MMM yyyy");
 
+    // Convert amount to words
+    const amountInWords = numberToWords(slip.amount);
+
     const html = `
       <!DOCTYPE html>
       <html>
@@ -97,8 +288,8 @@ const AdmissionSlips: React.FC = () => {
         <meta charset="UTF-8">
         <title>Admission Slip - ${slip.studentName}</title>
         <style>
-          /* A5 Page Setup */
-          @page { size: A5 portrait; margin: 10mm; }
+          /* ✅ A5 Landscape Setup */
+          @page { size: A5 landscape; margin: 8mm; }
           * { margin: 0; padding: 0; box-sizing: border-box; }
           body { 
             font-family: 'Nikosh', 'Siyam Rupali', Arial, sans-serif; 
@@ -112,7 +303,7 @@ const AdmissionSlips: React.FC = () => {
             position: fixed;
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
-            opacity: 0.15;
+            opacity: 0.12;
             z-index: -1;
             width: 350px;
           }
@@ -124,12 +315,12 @@ const AdmissionSlips: React.FC = () => {
             justify-content: center;
             gap: 15px;
             border-bottom: 2px solid #166534;
-            padding-bottom: 10px;
-            margin-bottom: 15px;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
           }
-          .header-logo { height: 70px; }
+          .header-logo { height: 55px; }
           .header-text { text-align: center; }
-          .header-text h1 { font-size: 22px; font-weight: bold; color: #166534; }
+          .header-text h1 { font-size: 20px; font-weight: bold; color: #166534; }
           .header-text p { font-size: 12px; color: #555; margin-top: 2px; }
           
           /* Title Badge */
@@ -137,12 +328,12 @@ const AdmissionSlips: React.FC = () => {
             background: #166534;
             color: white;
             text-align: center;
-            padding: 5px 20px;
+            padding: 4px 20px;
             border-radius: 20px;
-            font-size: 16px;
+            font-size: 14px;
             font-weight: bold;
             width: fit-content;
-            margin: 0 auto 20px auto;
+            margin: 0 auto 12px auto;
             box-shadow: 0 2px 4px rgba(0,0,0,0.2);
           }
 
@@ -151,36 +342,36 @@ const AdmissionSlips: React.FC = () => {
             display: flex;
             justify-content: space-between;
             gap: 15px;
-            margin-bottom: 30px;
+            margin-bottom: 15px;
+            align-items: flex-start;
           }
 
-          /* Left Column - Details */
+          /* Left Column - Details (2-column grid for landscape) */
           .details-col {
             flex: 1;
             border: 1px solid #ccc;
             border-radius: 8px;
-            padding: 15px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            background: rgba(255,255,255,0.8);
+            padding: 12px;
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* ✅ 2 columns */
+            gap: 6px 15px;
+            background: rgba(255,255,255,0.9);
           }
-          .info-row { display: flex; font-size: 13px; border-bottom: 1px dashed #eee; padding-bottom: 4px; }
-          .info-row:last-child { border-bottom: none; }
-          .info-label { font-weight: bold; width: 120px; color: #333; }
+          .info-row { display: flex; font-size: 13px; border-bottom: 1px dashed #eee; padding-bottom: 3px; }
+          .info-label { font-weight: bold; width: 100px; color: #333; }
           .info-value { flex: 1; color: #000; }
 
           /* Right Column - Image & ID */
           .image-col {
-            width: 130px;
+            width: 120px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
           }
           .image-box {
-            width: 110px;
-            height: 110px;
+            width: 90px;
+            height: 90px;
             border: 2px solid #166534;
             border-radius: 8px;
             overflow: hidden;
@@ -191,22 +382,37 @@ const AdmissionSlips: React.FC = () => {
           }
           .image-box img { width: 100%; height: 100%; object-fit: cover; }
           .student-id {
-            font-size: 13px;
+            font-size: 12px;
             font-weight: bold;
             text-align: center;
             border: 1px solid #ccc;
-            padding: 4px 8px;
+            padding: 4px;
             border-radius: 4px;
             width: 100%;
             background: #f9f9f9;
           }
 
+          /* Payment Highlight Box */
+          .payment-box {
+            border: 1px solid #166534;
+            border-radius: 6px;
+            padding: 8px 12px;
+            background: #f0fdf4;
+            margin-bottom: 25px;
+            font-size: 13px;
+          }
+          .payment-words { font-size: 12px; font-style: italic; margin-top: 4px; color: #333;}
+
           /* Signatures */
           .signatures {
+            /* ✅ Absolute positioning pushes it to the very bottom of the A5 page */
+            position: absolute;
+            bottom: -30mm; 
+            left: 0;
+            right: 0;
             display: flex;
             justify-content: space-between;
-            margin-top: 50px;
-            padding: 0 20px;
+            padding: 0 20px; /* Fixed the missing 'px' typo */
           }
           .sig-box {
             text-align: center;
@@ -216,7 +422,10 @@ const AdmissionSlips: React.FC = () => {
             border-top: 1px solid #000;
             margin-bottom: 5px;
           }
-          .sig-text { font-size: 12px; font-weight: bold; }
+          .sig-text { 
+            font-size: 12px; 
+            font-weight: bold; 
+          }
         </style>
       </head>
       <body>
@@ -229,42 +438,48 @@ const AdmissionSlips: React.FC = () => {
           <div class="header-text">
             <h1>Shah Neyamat (RH:) KG & High School</h1>
             <p>Karnaphuli, Chattogram || ESTD: 2004</p>
-            <p style="font-weight: bold; color: #000; margin-top: 5px;">শিক্ষাবর্ষ: ${slip.session}</p>
+            <p style="font-weight: bold; color: #000; margin-top: 3px;">শিক্ষাবর্ষ: ${slip.session}</p>
           </div>
         </div>
 
         <!-- Title -->
-        <div class="title-badge">ভর্তি নিশ্চয়ন স্লিপ</div>
+        <div class="title-badge">ভর্তি নিশ্চিতকরণ স্লিপ</div>
 
         <!-- Content -->
         <div class="content-grid">
           <div class="details-col">
             <div class="info-row"><div class="info-label">শিক্ষার্থীর নাম:</div><div class="info-value"><b>${slip.studentName}</b></div></div>
-            <div class="info-row"><div class="info-label">পিতার নাম:</div><div class="info-value">${slip.fatherName}</div></div>
-            <div class="info-row"><div class="info-label">মাতার নাম:</div><div class="info-value">${slip.motherName}</div></div>
             <div class="info-row"><div class="info-label">শ্রেণি:</div><div class="info-value">${slip.className}</div></div>
+            <div class="info-row"><div class="info-label">পিতার নাম:</div><div class="info-value">${slip.fatherName}</div></div>
             <div class="info-row"><div class="info-label">রোল:</div><div class="info-value">${slip.classRoll}</div></div>
+            <div class="info-row"><div class="info-label">মাতার নাম:</div><div class="info-value">${slip.motherName}</div></div>
             <div class="info-row"><div class="info-label">জন্ম তারিখ:</div><div class="info-value">${formattedDOB}</div></div>
-            <div class="info-row"><div class="info-label">মোবাইল নম্বর:</div><div class="info-value">${slip.mobileNo}</div></div>
-            <div class="info-row" style="margin-top: 10px; border-top: 2px solid #166534; padding-top: 8px;">
-              <div class="info-label" style="color: #166534;">ভর্তি ফি:</div>
-              <div class="info-value"><b>${slip.amount} টাকা</b> (${formattedPaidAt})</div>
-            </div>
+            <div class="info-row"><div class="info-label">মোবাইল:</div><div class="info-value">0${slip.mobileNo}</div></div>
+            <div class="info-row"><div class="info-label">ভর্তির তারিখ:</div><div class="info-value">${formattedPaidAt}</div></div>
           </div>
 
           <div class="image-col">
             <div class="image-box">
               <img src="${slip.image || "https://i.ibb.co.com/V0jk4tCT/images.png"}" alt="Student" />
             </div>
-            <div class="student-id">Student ID: ${slip.studentID}</div>
+            <div class="student-id">ID: ${slip.studentID}</div>
           </div>
+        </div>
+
+        <!-- Payment Details & Amount in Words -->
+        <div class="payment-box">
+          <div style="display: flex; justify-content: space-between;">
+            <div><b>ভর্তি ফি:</b> ${slip.amount} টাকা</div>
+            <div><b>পরিশোধিত:</b> ${formattedPaidAt}</div>
+          </div>
+          <div class="payment-words"><b>কথায়:</b> ${amountInWords}</div>
         </div>
 
         <!-- Signatures -->
         <div class="signatures">
           <div class="sig-box">
             <div class="sig-line"></div>
-            <div class="sig-text">অভিভাবকের স্বাক্ষর</div>
+            <div class="sig-text">হিসাবরক্ষক</div>
           </div>
           <div class="sig-box">
             <div class="sig-line"></div>
@@ -350,6 +565,11 @@ const AdmissionSlips: React.FC = () => {
               মোট ভর্তি স্লিপ:{" "}
               <span className={styles.count}>{slips.length} টি</span>
             </h3>
+            {slips.length > 0 && (
+              <button className={styles.printAllBtn} onClick={handlePrintAll}>
+                <FaPrint /> সম্পূর্ণ তালিকা প্রিন্ট
+              </button>
+            )}
           </div>
 
           {isLoading ? (
@@ -391,7 +611,7 @@ const AdmissionSlips: React.FC = () => {
                         <small>{slip.studentID}</small>
                       </td>
                       <td>{slip.className}</td>
-                      <td>{slip.mobileNo}</td>
+                      <td>0{slip.mobileNo}</td>
                       <td>{format(new Date(slip.paidAt), "dd MMM yyyy")}</td>
                       <td className={styles.amount}>{slip.amount} ৳</td>
                       <td>

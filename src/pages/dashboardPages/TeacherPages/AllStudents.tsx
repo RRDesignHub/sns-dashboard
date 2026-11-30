@@ -46,8 +46,8 @@ const AllStudents: React.FC = () => {
   const navigate = useNavigate();
 
   // Available academic years (Last 5 years including current)
-  const academicYears = Array.from({ length: 5 }, (_, i) =>
-    (new Date().getFullYear() - i).toString(),
+  const academicYears = Array.from({ length: 6 }, (_, i) =>
+    (new Date().getFullYear() + 1 - i).toString(),
   );
 
   // Filter States
@@ -171,54 +171,176 @@ const AllStudents: React.FC = () => {
       return;
     }
 
-    const tableRows = students
-      .map(
-        (stu, idx) => `
+    // ✅ 1. Sort students by Class Roll (1 to further)
+    const sortedStudents = [...students].sort((a, b) => {
+      const rollA = parseInt(a.classRoll) || 0;
+      const rollB = parseInt(b.classRoll) || 0;
+      return rollA - rollB;
+    });
+
+    // ✅ 2. Generate Table Rows (Skipping Serial No)
+    const tableRows = sortedStudents
+      .map((stu) => {
+        // Format DOB nicely (e.g., 24 Nov 2019) if it exists
+        const formattedDOB = stu.dateOfBirth
+          ? new Date(stu.dateOfBirth).toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })
+          : "N/A";
+
+        return `
       <tr>
-        <td>${idx + 1}</td>
-        <td>${stu.classRoll}</td>
-        <td>${stu.studentName}</td>
-        <td>${stu.dateOfBirth}</td>
-        <td>${stu.mobileNo}</td>
+        <td style="font-weight: bold;">${stu.classRoll}</td>
+        <td style="text-align: left; font-weight: bold;">${stu.studentName}</td>
+        <td style="text-align: left;">${stu.fatherName || "N/A"}</td>
+        <td style="text-align: left;">${stu.motherName || "N/A"}</td>
+        <td>${formattedDOB}</td>
+        <td>0${stu.mobileNo || "N/A"}</td>
       </tr>
-    `,
-      )
+    `;
+      })
       .join("");
 
+    // ✅ 3. Construct HTML with School Header, Watermark, and Signatures
     const html = `
       <!DOCTYPE html>
       <html>
       <head>
         <title>শিক্ষার্থী তালিকা - ${filters.className} (${filters.session})</title>
         <style>
-          body { font-family: 'Nikosh', Arial, sans-serif; padding: 20px; }
-          h2 { text-align: center; margin-bottom: 5px; }
-          p { text-align: center; margin-bottom: 20px; color: #555; font-size: 14px; }
-          table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-          th, td { border: 1px solid #000; padding: 8px; text-align: center; font-size: 14px; }
-          th { background-color: #f2f2f2; }
-          @media print {
-            @page { size: A4 landscape; margin: 10mm; }
+          @page { size: A4 landscape; margin: 10mm; }
+          * { margin: 0; padding: 0; box-sizing: border-box; }
+          
+          body { 
+            font-family: 'Nikosh', 'Siyam Rupali', Arial, sans-serif; 
+            background: white; 
+            position: relative; 
+            color: #000;
+            padding: 20px;
+          }
+
+          /* Watermark */
+          .watermark {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.1;
+            z-index: -1;
+            width: 500px; /* Larger watermark for landscape */
+          }
+
+          /* Header */
+          .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            border-bottom: 2px solid #166534;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+          }
+          .header-logo { height: 80px; }
+          .header-text { text-align: center; }
+          .header-text h1 { font-size: 28px; font-weight: bold; color: #166534; }
+          .header-text p { font-size: 14px; color: #555; margin-top: 4px; }
+          
+          /* Info Text */
+          .info-text {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+          }
+
+          /* Table */
+          table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 10px; 
+            background: rgba(255,255,255,0.9);
+          }
+          th, td { 
+            border: 1px solid #166534; 
+            padding: 10px 8px; 
+            text-align: center; 
+            font-size: 14px; 
+          }
+          th { 
+            background-color: #f0fdf4; /* Light green background */
+            color: #166534;
+            font-weight: bold;
+          }
+
+          /* Signatures */
+          .signatures {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding: 0 50px;
+          }
+          .sig-box {
+            text-align: center;
+            width: 200px;
+          }
+          .sig-line {
+            border-top: 1px solid #000;
+            margin-bottom: 8px;
+          }
+          .sig-text { 
+            font-size: 14px; 
+            font-weight: bold; 
           }
         </style>
       </head>
       <body>
-        <h2>শিক্ষার্থী তালিকা</h2>
-        <p>শ্রেণি: ${filters.className} | শিক্ষাবর্ষ: ${filters.session} | মোট শিক্ষার্থী: ${students.length} জন</p>
+        <!-- Watermark -->
+        <img src="/logob.png" class="watermark" alt="Watermark" />
+
+        <!-- Header -->
+        <div class="header">
+          <img src="/logob.png" class="header-logo" alt="Logo" />
+          <div class="header-text">
+            <h1>Shah Neyamat (RH:) KG & High School</h1>
+            <p>Karnaphuli, Chattogram || ESTD: 2004</p>
+          </div>
+        </div>
+
+        <!-- Title & Info -->
+        <div class="info-text">
+          শিক্ষার্থী তালিকা | শ্রেণি: ${filters.className} | শিক্ষাবর্ষ: ${filters.session} | মোট শিক্ষার্থী: ${students.length} জন
+        </div>
+
+        <!-- Table -->
         <table>
           <thead>
             <tr>
-              <th>ক্রমিক</th>
-              <th>রোল</th>
-              <th>শিক্ষার্থীর নাম</th>
-              <th>জন্ম তারিখ</th>
-              <th>মোবাইল নম্বর</th>
+              <th width="8%">রোল</th>
+              <th width="22%">শিক্ষার্থীর নাম</th>
+              <th width="20%">পিতার নাম</th>
+              <th width="20%">মাতার নাম</th>
+              <th width="15%">জন্ম তারিখ</th>
+              <th width="15%">মোবাইল নম্বর</th>
             </tr>
           </thead>
           <tbody>
             ${tableRows}
           </tbody>
         </table>
+
+        <!-- Signatures -->
+        <div class="signatures">
+          <div class="sig-box">
+            <div class="sig-line"></div>
+            <div class="sig-text">শ্রেণি শিক্ষক</div>
+          </div>
+          <div class="sig-box">
+            <div class="sig-line"></div>
+            <div class="sig-text">প্রধান শিক্ষক</div>
+          </div>
+        </div>
       </body>
       </html>
     `;
@@ -410,8 +532,14 @@ const AllStudents: React.FC = () => {
                           {student.studentName} <br />
                           <small>{student.studentID}</small>
                         </td>
-                        <td>{student.dateOfBirth}</td>
-                        <td>{student.mobileNo}</td>
+                        <td>
+                          {student.dateOfBirth &&
+                            format(
+                              new Date(student.dateOfBirth),
+                              "dd MMM yyyy",
+                            )}
+                        </td>
+                        <td>0{student.mobileNo}</td>
                         <td>
                           <div className={styles.actionButtons}>
                             <button

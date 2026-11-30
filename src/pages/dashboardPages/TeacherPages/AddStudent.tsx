@@ -56,8 +56,10 @@ const RELIGIONS = [
   { value: "Other", label: "অন্যান্য" },
 ];
 
-const YEARS = Array.from({ length: 5 }, (_, i) =>
-  (new Date().getFullYear() - i).toString(),
+const currentYear = new Date().getFullYear();
+// Starts from currentYear + 1, goes down 6 times
+const YEARS = Array.from({ length: 6 }, (_, i) =>
+  (currentYear + 1 - i).toString(),
 );
 
 const STEPS = [
