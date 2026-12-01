@@ -8,28 +8,32 @@ import {
   FaTimes,
   FaBook,
   FaSearch,
+  FaInfoCircle,
 } from "react-icons/fa";
 import { useAxiosSecure } from "../../../hooks/useAxiosSecure";
 import styles from "../../../styles/DashboardPages/ManageSub.module.scss";
 import Swal from "sweetalert2";
-import type { Subject } from "../../../types/loginTypes/subjectTypes";
+import type { Subject } from "../../../types/subjectTypes";
 import Loading from "../../../components/shared/Loading";
 
 const ManageSubjects: React.FC = () => {
   const axiosSecure = useAxiosSecure();
   const queryClient = useQueryClient();
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] = useState<Subject>({
+
+  // ✅ Simplified Form State
+  const initialFormState: Subject = {
     name: "",
     nameBn: "",
     code: "",
     totalMarks: 100,
-    academicMarks: 80,
-    behavioralMarks: 20,
     status: "active",
-  });
+  };
+
+  const [formData, setFormData] = useState<Subject>(initialFormState);
 
   // Fetch all subjects
   const { data: subjects = [], isLoading } = useQuery({
@@ -52,7 +56,7 @@ const ManageSubjects: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["subjects"] });
       closeModal();
-      Swal.fire("সফল!", "বিষয়টি তৈরি করা হয়েছে", "success");
+      Swal.fire("সফল!", "বিষয়টি সফলভাবে তৈরি করা হয়েছে", "success");
     },
     onError: (error: any) => {
       Swal.fire(
@@ -99,29 +103,12 @@ const ManageSubjects: React.FC = () => {
     onError: (error: any) => {
       Swal.fire(
         "ত্রুটি!",
-        error.response?.data?.message || "Subject added to a class",
+        error.response?.data?.message ||
+          "বিষয়টি কোনো ক্লাসে ব্যবহৃত হচ্ছে, তাই মোছা যাচ্ছে না",
         "error",
       );
     },
   });
-
-  const handleTotalMarksChange = (marks: 50 | 100) => {
-    if (marks === 100) {
-      setFormData({
-        ...formData,
-        totalMarks: 100,
-        academicMarks: 80,
-        behavioralMarks: 20,
-      });
-    } else {
-      setFormData({
-        ...formData,
-        totalMarks: 50,
-        academicMarks: 50,
-        behavioralMarks: 0,
-      });
-    }
-  };
 
   const openModal = (subject?: Subject) => {
     if (subject) {
@@ -129,15 +116,7 @@ const ManageSubjects: React.FC = () => {
       setFormData(subject);
     } else {
       setEditingSubject(null);
-      setFormData({
-        name: "",
-        nameBn: "",
-        code: "",
-        totalMarks: 100,
-        academicMarks: 80,
-        behavioralMarks: 20,
-        status: "active",
-      });
+      setFormData(initialFormState);
     }
     setIsModalOpen(true);
   };
@@ -159,7 +138,7 @@ const ManageSubjects: React.FC = () => {
   const handleDelete = (subject: Subject) => {
     Swal.fire({
       title: "আপনি কি নিশ্চিত?",
-      text: `${subject.name} বিষয়টি মুছে ফেলা হবে!`,
+      text: `${subject.nameBn} বিষয়টি স্থায়ীভাবে মুছে ফেলা হবে!`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#dc2626",
@@ -182,23 +161,26 @@ const ManageSubjects: React.FC = () => {
 
   return (
     <div className={styles.manageSubjects}>
-      {/* Header */}
+      {/* ========== PAGE HEADER ========== */}
       <div className={styles.pageHeader}>
         <div className={styles.headerContent}>
           <div className={styles.headerIcon}>
             <FaBook />
           </div>
           <div>
-            <h1 className={styles.pageTitle}>বিষয় ব্যবস্থাপনা</h1>
+            <h1 className={styles.pageTitle}>বিষয় মাস্টার ক্যাটালগ</h1>
             <p className={styles.pageSubtitle}>
-              সাধারণ বিষয় তালিকা তৈরি ও ব্যবস্থাপনা করুন। এখানে যুক্ত করা
-              বিষয়গুলো পরবর্তীতে ক্লাসভিত্তিক নির্ধারণ করা যাবে।
+              এখানে শুধুমাত্র বিষয়ের নাম ও মোট নম্বর যুক্ত করুন। <br />
+              (বিষয়ের লিখিত, MCQ বা ব্যবহারিক নম্বর বিভাজন ক্লাস অ্যাসাইনমেন্ট
+              পেজে সেট করতে হবে।)
             </p>
           </div>
         </div>
       </div>
+
       {isLoading && <Loading />}
-      {/* Toolbar */}
+
+      {/* ========== TOOLBAR ========== */}
       <div className={styles.toolbar}>
         <div className={styles.searchBox}>
           <FaSearch className={styles.searchIcon} />
@@ -216,27 +198,7 @@ const ManageSubjects: React.FC = () => {
         </button>
       </div>
 
-      {/* Stats Cards */}
-      <div className={styles.statsContainer}>
-        <div className={styles.statCard}>
-          <div className={styles.statValue}>{subjects.length}</div>
-          <div className={styles.statLabel}>মোট বিষয়</div>
-        </div>
-        <div className={styles.statCard}>
-          <div className={styles.statValue}>
-            {subjects.filter((s: Subject) => s.totalMarks === 100).length}
-          </div>
-          <div className={styles.statLabel}>১০০ মার্কের বিষয়</div>
-        </div>
-        <div className={styles.statCard}>
-          <div className={styles.statValue}>
-            {subjects.filter((s: Subject) => s.totalMarks === 50).length}
-          </div>
-          <div className={styles.statLabel}>৫০ মার্কের বিষয়</div>
-        </div>
-      </div>
-
-      {/* Subjects Table */}
+      {/* ========== SUBJECTS TABLE ========== */}
       <div className={styles.tableContainer}>
         <div className={styles.tableHeader}>
           <h3 className={styles.tableTitle}>বিষয় তালিকা</h3>
@@ -253,8 +215,6 @@ const ManageSubjects: React.FC = () => {
                 <th>বিষয়ের নাম (ইংরেজি)</th>
                 <th>কোড</th>
                 <th>মোট মার্ক</th>
-                <th>একাডেমিক</th>
-                <th>বিহেভিওরাল</th>
                 <th>অ্যাকশন</th>
               </tr>
             </thead>
@@ -266,14 +226,10 @@ const ManageSubjects: React.FC = () => {
                   <td className={styles.nameEn}>{subject.name}</td>
                   <td className={styles.code}>{subject.code}</td>
                   <td className={styles.marks}>
-                    <span
-                      className={`${styles.marksBadge} ${subject.totalMarks === 100 ? styles.marks100 : styles.marks50}`}
-                    >
+                    <span className={styles.marksBadge}>
                       {subject.totalMarks}
                     </span>
                   </td>
-                  <td>{subject.academicMarks}</td>
-                  <td>{subject.behavioralMarks}</td>
                   <td>
                     <div className={styles.actionButtons}>
                       <button
@@ -294,7 +250,7 @@ const ManageSubjects: React.FC = () => {
               ))}
               {filteredSubjects.length === 0 && (
                 <tr>
-                  <td colSpan={8} className={styles.noData}>
+                  <td colSpan={6} className={styles.noData}>
                     <FaBook />
                     <p>কোন বিষয় পাওয়া যায়নি</p>
                     <button
@@ -311,7 +267,7 @@ const ManageSubjects: React.FC = () => {
         </div>
       </div>
 
-      {/* Modal Form */}
+      {/* ========== CREATE / EDIT MODAL ========== */}
       {isModalOpen && (
         <div className={styles.modalOverlay} onClick={closeModal}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
@@ -321,7 +277,30 @@ const ManageSubjects: React.FC = () => {
                 <FaTimes />
               </button>
             </div>
+
             <form onSubmit={handleSubmit} className={styles.modalForm}>
+              {/* Info Note */}
+              <div
+                style={{
+                  background: "#fefce8",
+                  color: "#854d0e",
+                  padding: "12px",
+                  borderRadius: "8px",
+                  marginBottom: "15px",
+                  display: "flex",
+                  gap: "10px",
+                  alignItems: "center",
+                  fontSize: "13px",
+                  border: "1px solid #fde047",
+                }}
+              >
+                <FaInfoCircle size={20} />
+                <span>
+                  এখানে শুধু মোট নম্বর দিন (যেমন: ১০০ বা ৫০)। ক্লাসভিত্তিক নম্বর
+                  বিভাজন (৭০+৩০) অ্যাসাইনমেন্ট পেজে সেট করা হবে।
+                </span>
+              </div>
+
               <div className={styles.formGroup}>
                 <label>
                   বিষয়ের নাম (বাংলা) <span>*</span>
@@ -336,6 +315,7 @@ const ManageSubjects: React.FC = () => {
                   required
                 />
               </div>
+
               <div className={styles.formGroup}>
                 <label>
                   বিষয়ের নাম (ইংরেজি) <span>*</span>
@@ -350,6 +330,7 @@ const ManageSubjects: React.FC = () => {
                   required
                 />
               </div>
+
               <div className={styles.formRow}>
                 <div className={styles.formGroup}>
                   <label>
@@ -368,54 +349,27 @@ const ManageSubjects: React.FC = () => {
                     required
                   />
                 </div>
+
                 <div className={styles.formGroup}>
                   <label>
                     মোট মার্ক <span>*</span>
                   </label>
-                  <div className={styles.radioGroup}>
-                    <label>
-                      <input
-                        type="radio"
-                        value="100"
-                        checked={formData.totalMarks === 100}
-                        onChange={() => handleTotalMarksChange(100)}
-                      />
-                      <span>১০০</span>
-                    </label>
-                    <label>
-                      <input
-                        type="radio"
-                        value="50"
-                        checked={formData.totalMarks === 50}
-                        onChange={() => handleTotalMarksChange(50)}
-                      />
-                      <span>৫০</span>
-                    </label>
-                  </div>
-                </div>
-              </div>
-              <div className={styles.formRow}>
-                <div className={styles.formGroup}>
-                  <label>একাডেমিক মার্ক</label>
                   <input
                     type="number"
-                    value={formData.academicMarks}
-                    readOnly
-                    className={styles.readonlyInput}
+                    value={formData.totalMarks}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        totalMarks: Number(e.target.value),
+                      })
+                    }
+                    min={1}
+                    placeholder="যেমন: 100"
+                    required
                   />
-                  <small>স্বয়ংক্রিয়ভাবে নির্ধারিত</small>
-                </div>
-                <div className={styles.formGroup}>
-                  <label>বিহেভিওরাল মার্ক</label>
-                  <input
-                    type="number"
-                    value={formData.behavioralMarks}
-                    readOnly
-                    className={styles.readonlyInput}
-                  />
-                  <small>স্বয়ংক্রিয়ভাবে নির্ধারিত</small>
                 </div>
               </div>
+
               <div className={styles.formActions}>
                 <button
                   type="button"

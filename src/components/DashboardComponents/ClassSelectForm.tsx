@@ -2,7 +2,7 @@ import React, { useMemo, useState, useEffect } from "react";
 import { FaSave, FaPlus } from "react-icons/fa";
 import Swal from "sweetalert2";
 import styles from "../../styles/DashboardPages/AssignClassSub.module.scss";
-import type { Subject } from "../../types/loginTypes/subjectTypes";
+import type { Subject } from "../../types/subjectTypes";
 
 // ============================================================
 // PROPS INTERFACE

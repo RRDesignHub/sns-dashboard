@@ -1,14 +1,16 @@
+export interface MarkDistribution {
+  written: number;
+  mcq?: number;
+  practical?: number;
+  behavioral?: number;
+}
 export interface Subject {
   _id?: string;
   name: string;
   nameBn: string;
   code: string;
-  totalMarks: 50 | 100 | 30 | 25;
-  academicMarks: number;
-  behavioralMarks: number;
+  totalMarks: number;
   status: "active" | "inactive";
-  createdAt?: string;
-  updatedAt?: string;
 }
 
 export interface AssignedSubject {

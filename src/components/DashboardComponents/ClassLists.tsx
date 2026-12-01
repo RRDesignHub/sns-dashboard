@@ -3,7 +3,7 @@ import React from "react";
 import { FaTrash } from "react-icons/fa";
 import Swal from "sweetalert2";
 import styles from "../../styles/DashboardPages/AssignClassSub.module.scss";
-import type { ClassConfig } from "../../types/loginTypes/subjectTypes";
+import type { ClassConfig } from "../../types/subjectTypes";
 import AssignedSubjects from "./AssignedSubjects";
 
 interface ClassListProps {

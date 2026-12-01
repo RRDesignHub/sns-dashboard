@@ -1,27 +1,30 @@
 @import "../../styles/variables";
 @import "../../styles/mixin";
 
+/* ============ PAGE WRAPPER ============ */
 .classSubjectPage {
   padding: $spacing-6;
   min-height: 100vh;
   background: $color-gray-50;
-
+  padding-bottom: 120px; /* Space for fixed footer */
 
   @include max-width("sm") {
-    padding: 0;
+    padding: $spacing-4;
+    padding-bottom: 120px;
   }
 }
 
-/* Header */
+/* ============ 1. PAGE HEADER COMPONENT (PageHeader.tsx) ============ */
 .pageHeader {
   background: linear-gradient(135deg, $color-primary-600, $color-primary-800);
   border-radius: $radius-xl;
   padding: $spacing-6;
-  margin-bottom: $spacing-8;
+  margin-bottom: $spacing-6;
   color: $color-white;
+
   @include max-width("sm") {
-    padding: $spacing-2;
-  margin-bottom: $spacing-4;
+    padding: $spacing-4;
+    margin-bottom: $spacing-4;
   }
 }
 
@@ -31,14 +34,12 @@
 
 .headerIcon {
   @include flex-center;
-  width: $spacing-12;
-  height: $spacing-12;
+  width: 56px;
+  height: 56px;
   background: rgba($color-white, 0.15);
   border-radius: $radius-lg;
-
-  svg {
-    font-size: $font-2xl;
-  }
+  font-size: $font-2xl;
+  flex-shrink: 0;
 }
 
 .pageTitle {
@@ -53,12 +54,12 @@
   margin-top: $spacing-1;
 }
 
-/* Stats Cards */
+/* ============ 2. STATS CARDS COMPONENT (StatsCards.tsx) ============ */
 .statsContainer {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: $spacing-5;
-  margin-bottom: $spacing-8;
+  margin-bottom: $spacing-6;
 }
 
 .statCard {
@@ -67,6 +68,7 @@
   padding: $spacing-5;
   text-align: center;
   box-shadow: $shadow-sm;
+  border: 1px solid $color-gray-200;
 }
 
 .statValue {
@@ -81,309 +83,198 @@
   color: $color-gray-600;
 }
 
-/* Custom Marks Styles */
-.checkboxItem {
-  position: relative;
-  padding: $spacing-2;
-  border-radius: $radius-md;
-  background: $color-white;
-  border: 1px solid $color-gray-200;
-  
-  &:hover {
-    border-color: $color-primary-300;
-  }
-}
-
-.overrideBtn {
-  position: absolute;
-  right: $spacing-2;
-  top: 50%;
-  transform: translateY(-50%);
-  background: transparent;
-  border: none;
-  font-size: $font-md;
-  cursor: pointer;
-  padding: $spacing-1;
-  border-radius: $radius-sm;
-  
-  &:hover {
-    background: $color-gray-100;
-  }
-}
-
-.customMarksPanel {
-  margin-top: $spacing-3;
-  padding: $spacing-3;
-  background: rgba($color-primary-50, 0.5);
-  border-radius: $radius-md;
-  border-left: 3px solid $color-primary-500;
-}
-
-.customMarksHeader {
-  @include flex(row, space-between, center);
-  margin-bottom: $spacing-3;
-  font-weight: $font-weight-medium;
-  color: $color-primary-700;
-  
-  button {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    font-size: $font-md;
-    color: $color-gray-500;
-    
-    &:hover {
-      color: $color-error;
-    }
-  }
-}
-
-.customMarksRow {
-  display: grid;
-  grid-template-columns: repeat(1, 1fr);
-  gap: $spacing-3;
-  
-  div {
-    @include flex(column, flex-start, stretch, $spacing-1);
-    
-    label {
-      font-size: $font-xs;
-      color: $color-gray-600;
-    }
-    
-    input {
-      padding: $spacing-2;
-      border: 1px solid $color-gray-300;
-      border-radius: $radius-md;
-      font-size: $font-sm;
-      width: 100%;
-      
-      &:focus {
-        outline: none;
-        border-color: $color-primary-500;
-      }
-    }
-  }
-}
-
-/* Form Container - 2 columns */
+/* ============ 3. MAIN FORM CONTAINER ============ */
 .formContainer {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
   gap: $spacing-6;
 }
 
+/* ============ 4. SUBJECT SETUP FORM (Top Section) ============ */
+.setupCard {
+  background: $color-white;
+  padding: $spacing-5;
+  border-radius: $radius-xl;
+  box-shadow: 0 4px 20px rgba($color-black, 0.05);
+  border: 1px solid $color-primary-100;
 
-.configListCard{
-  background: $color-gray-100;
-  border-radius: $radius-lg;
-  padding: $spacing-4;
-  box-shadow: $shadow-sm;
-  margin-bottom: $spacing-1;
+  @include max-width("sm") {
+    padding: $spacing-4;
+  }
 }
 
-.formCard,
-.assignedSubjectsCard {
-  background: $color-primary-50;
-  border-radius: $radius-lg;
-  padding: $spacing-4;
-  box-shadow: $shadow-sm;
-  margin-top: $spacing-3;
-}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacing-4;
 
-.formTitle {
-  @include flex(row, flex-start, center, $spacing-2);
-  font-size: $font-lg;
-  font-weight: $font-weight-semibold;
-  color: $color-gray-800;
-  margin-bottom: $spacing-6;
-  padding-bottom: $spacing-4;
-  border-bottom: 2px solid $color-gray-100;
+  @include respond-to("md") { grid-template-columns: repeat(2, 1fr); }
+  @include respond-to("lg") { grid-template-columns: repeat(4, 1fr); }
 }
 
 .formGroup {
   @include flex(column, flex-start, stretch, $spacing-2);
-  margin-bottom: $spacing-5;
 
   label {
     font-size: $font-sm;
-    font-weight: $font-weight-medium;
+    font-weight: bold;
     color: $color-gray-700;
+    span { color: $color-error; }
+  }
 
-    span {
-      color: $color-error;
+  select {
+    width: 100%;
+    padding: $spacing-3;
+    border: 1.5px solid $color-gray-200;
+    border-radius: $radius-md;
+    background: $color-gray-50;
+    font-size: $font-sm;
+    transition: all 0.2s;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary-500;
+      background: $color-white;
+      box-shadow: 0 0 0 3px rgba($color-primary-500, 0.15);
     }
   }
 }
 
-.selectInput {
-  padding: $spacing-3;
-  border: 1px solid $color-gray-300;
-  border-radius: $radius-md;
-  font-size: $font-sm;
-  width: 100%;
-
-  &:focus {
-    outline: none;
-    border-color: $color-primary-500;
-  }
+/* ============ 5. DYNAMIC SUBJECT CARDS ============ */
+.subjectList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
 }
 
-/* Subject Checklist */
-.subjectChecklist {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: $spacing-3;
-  max-height: 350px;
-  overflow-y: auto;
-  border: 1px solid $color-gray-200;
-  border-radius: $radius-md;
-  padding: $spacing-4;
-}
-
-.checkboxLabel {
-  @include flex(row, flex-start, center, $spacing-2);
-  cursor: pointer;
-  padding: $spacing-2;
-  border-radius: $radius-md;
-  transition: background $transition-base;
-
-  &:hover {
-    background: rgba($color-primary-50, 0.5);
-  }
-
-  input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
-    cursor: pointer;
-    accent-color: $color-primary-600;
-  }
-
-  span {
-    @include flex(row, flex-start, center, $spacing-2);
-    flex-wrap: wrap;
-    gap: $spacing-2;
-  }
-}
-
-.code {
-  font-size: $font-xs;
-  color: $color-gray-500;
-  font-family: monospace;
-}
-
-.marks100,
-.marks50 {
-  padding: 2px 6px;
-  border-radius: $radius-sm;
-  font-size: $font-xs;
-  font-weight: $font-weight-medium;
-}
-
-.marks100 {
-  background: rgba($color-primary-500, 0.1);
-  color: $color-primary-600;
-}
-
-.marks50 {
-  background: rgba($color-info, 0.1);
-  color: $color-info;
-}
-
-.formActions {
-  margin-top: $spacing-6;
-  text-align: right;
-}
-
-.submitBtn {
-  @include flex(row, center, center, $spacing-2);
-  padding: $spacing-3 $spacing-6;
-  background: $color-primary-600;
-  border: none;
-  border-radius: $radius-md;
-  color: $color-white;
-  font-size: $font-sm;
-  font-weight: $font-weight-medium;
-  cursor: pointer;
-  transition: all $transition-base;
-
-  &:hover {
-    background: $color-primary-700;
-  }
-}
-
-/* Selected Subjects Preview */
-.selectedPreview {
-  margin-top: $spacing-4;
-  padding: $spacing-4;
-  background: rgba($color-primary-50, 0.5);
-  border-radius: $radius-lg;
-  border: 1px solid rgba($color-primary-500, 0.2);
-}
-
-.previewHeader {
-  @include flex(row, space-between, center);
-  margin-bottom: $spacing-3;
-  padding-bottom: $spacing-2;
-  border-bottom: 1px solid rgba($color-primary-500, 0.2);
-
-  strong {
-    font-size: $font-sm;
-    color: $color-primary-700;
-  }
-
-  span {
-    font-size: $font-xs;
-    padding: $spacing-1 $spacing-2;
-    background: $color-primary-600;
-    color: $color-white;
-    border-radius: $radius-full;
-  }
-}
-
-.previewList {
-  @include flex(column, flex-start, stretch, $spacing-2);
-  max-height: 200px;
-  overflow-y: auto;
-}
-
-.previewItem {
-  @include flex(row, space-between, center);
-  padding: $spacing-2 $spacing-3;
+.subjectCard {
   background: $color-white;
+  border-radius: $radius-lg;
+  padding: $spacing-4;
+  box-shadow: 0 2px 10px rgba($color-black, 0.05);
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+
+  &.cardValid { border-color: rgba($color-success, 0.4); }
+  &.cardInvalid { border-color: rgba($color-error, 0.4); }
+}
+
+.cardHeader {
+  @include flex(row, space-between, center);
+  margin-bottom: $spacing-4;
+  border-bottom: 1px dashed $color-gray-200;
+  padding-bottom: $spacing-3;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+
+  h3 { margin: 0 0 4px; font-size: $font-md; color: $color-gray-800; }
+}
+
+.codeBadge {
+  background: $color-gray-100;
+  color: $color-gray-600;
+  padding: 2px 8px;
   border-radius: $radius-md;
-  transition: all $transition-base;
+  font-size: 11px;
+  font-weight: bold;
+  margin-right: $spacing-2;
+}
 
-  &:hover {
-    background: $color-gray-50;
-    transform: translateX(4px);
-  }
-
-  span:first-child {
-    flex: 1;
-  }
+.totalBadge {
+  background: rgba($color-primary-600, 0.1);
+  color: $color-primary-700;
+  padding: 2px 8px;
+  border-radius: $radius-md;
+  font-size: 11px;
+  font-weight: bold;
 }
 
 .removeBtn {
-  @include flex-center;
-  width: $spacing-6;
-  height: $spacing-6;
   background: rgba($color-error, 0.1);
-  border: none;
-  border-radius: $radius-full;
   color: $color-error;
-  font-size: $font-sm;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: $radius-md;
   cursor: pointer;
-  transition: all $transition-base;
+  @include flex-center;
+  transition: all 0.2s;
 
-  &:hover {
-    background: $color-error;
-    color: $color-white;
-    transform: scale(1.1);
+  &:hover { background: $color-error; color: white; }
+}
+
+/* ✅ FIXED MARKS GRID: Prevents Overlap */
+.marksGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: $spacing-3;
+  margin-bottom: $spacing-4;
+}
+
+.markInput {
+  @include flex(column, flex-start, stretch, 4px);
+  min-width: 0;
+
+  label {
+    font-size: 11px;
+    font-weight: bold;
+    color: $color-gray-500;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  input {
+    width: 100%;
+    box-sizing: border-box; /* ✅ Fixes overlap */
+    padding: $spacing-2;
+    border: 1px solid $color-gray-300;
+    border-radius: $radius-md;
+    text-align: center;
+    font-weight: bold;
+    font-size: $font-md;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary-500;
+      box-shadow: 0 0 0 2px rgba($color-primary-500, 0.15);
+    }
   }
 }
 
-/* Config List */
+.cardFooter { text-align: right; }
+
+.validText {
+  @include flex(row, flex-end, center, $spacing-2);
+  color: $color-success;
+  font-weight: bold;
+  font-size: $font-sm;
+}
+
+.invalidText {
+  @include flex(row, flex-end, center, $spacing-2);
+  color: $color-error;
+  font-weight: bold;
+  font-size: $font-sm;
+}
+
+/* ============ 6. SAVED CLASS CONFIG LIST (ClassList.tsx) ============ */
+.configListCard {
+  background: $color-white;
+  border-radius: $radius-lg;
+  padding: $spacing-5;
+  box-shadow: $shadow-sm;
+  border: 1px solid $color-gray-200;
+}
+
+.formTitle {
+  font-size: $font-lg;
+  font-weight: $font-weight-bold;
+  color: $color-gray-800;
+  margin-bottom: $spacing-4;
+  padding-bottom: $spacing-3;
+  border-bottom: 2px solid $color-gray-100;
+}
+
 .configList {
   @include flex(column, flex-start, stretch, $spacing-3);
 }
@@ -393,9 +284,9 @@
   padding: $spacing-3 $spacing-4;
   background: $color-gray-50;
   border-radius: $radius-md;
-  transition: all $transition-base;
   cursor: pointer;
   border: 2px solid transparent;
+  transition: all 0.2s;
 
   &:hover {
     background: $color-gray-100;
@@ -405,73 +296,138 @@
   &.active {
     background: rgba($color-primary-500, 0.1);
     border-color: $color-primary-500;
-
-    strong {
-      color: $color-primary-700;
-    }
+    strong { color: $color-primary-700; }
   }
 }
 
 .configInfo {
   @include flex(column, flex-start, flex-start, $spacing-1);
 
-  strong {
-    font-size: $font-sm;
-    color: $color-gray-800;
-  }
-
-  span {
-    font-size: $font-xs;
-    color: $color-gray-500;
-  }
+  strong { font-size: $font-sm; color: $color-gray-800; }
+  span { font-size: $font-xs; color: $color-gray-500; }
 }
 
 .deleteBtn {
   @include flex-center;
-  width: $spacing-8;
-  height: $spacing-8;
+  width: 36px;
+  height: 36px;
   background: rgba($color-error, 0.1);
   border: none;
   border-radius: $radius-md;
   color: $color-error;
   cursor: pointer;
-  transition: all $transition-base;
+  transition: all 0.2s;
+
+  &:hover { background: $color-error; color: $color-white; }
+}
+
+.emptyList {
+  text-align: center;
+  padding: $spacing-6;
+  p { color: $color-gray-500; font-size: $font-sm; }
+}
+
+/* ============ 7. FIXED SAVE FOOTER ============ */
+.actionFooter {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba($color-white, 0.95);
+  backdrop-filter: blur(10px);
+  padding: $spacing-4 $spacing-6;
+  border-top: 1px solid $color-gray-200;
+  display: flex;
+  justify-content: flex-end;
+  z-index: 100;
+  box-shadow: 0 -4px 20px rgba($color-black, 0.05);
+
+  @include max-width("sm") { padding: $spacing-4; }
+}
+
+.saveBtn {
+  @include flex(row, center, center, $spacing-2);
+  background: linear-gradient(135deg, $color-primary-600, $color-primary-800);
+  color: $color-white;
+  border: none;
+  padding: $spacing-3 $spacing-8;
+  border-radius: $radius-md;
+  font-size: $font-md;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba($color-primary-700, 0.3);
+  transition: all 0.2s;
+
+  @include max-width("sm") { width: 100%; }
 
   &:hover {
-    background: $color-error;
-    color: $color-white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba($color-primary-700, 0.4);
+  }
+
+  &:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+}
+
+/* ============ 9. ASSIGNED SUBJECTS COMPONENT (AssignedSubjects.tsx) ============ */
+.assignedSubjectsCard {
+  margin-top: $spacing-5;
+  padding: $spacing-4;
+  background: rgba($color-primary-50, 0.3);
+  border-radius: $radius-lg;
+  border: 1px solid rgba($color-primary-200, 0.5);
+
+  @include max-width("sm") {
+    padding: $spacing-3;
   }
 }
 
-
+.emptyAssigned {
+  text-align: center;
+  padding: $spacing-4;
+  p {
+    color: $color-gray-500;
+    font-size: $font-sm;
+    margin: 0;
+  }
+}
 
 .assignedList {
   @include flex(column, flex-start, stretch, $spacing-3);
-  max-height: max-content;
-  overflow-y: hidden;
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 4px; /* For scrollbar */
+  
+  /* Custom Scrollbar */
+  &::-webkit-scrollbar { width: 6px; }
+  &::-webkit-scrollbar-track { background: $color-gray-100; border-radius: $radius-full; }
+  &::-webkit-scrollbar-thumb { background: $color-primary-300; border-radius: $radius-full; }
 }
 
 .assignedItem {
   @include flex(row, flex-start, center, $spacing-3);
   padding: $spacing-3;
-  background: $color-gray-50;
+  background: $color-white;
   border-radius: $radius-md;
-  transition: all $transition-base;
+  box-shadow: 0 1px 3px rgba($color-black, 0.05);
+  border-left: 3px solid $color-primary-400;
+  transition: all 0.2s;
 
   &:hover {
-    background: $color-gray-100;
+    transform: translateX(4px);
+    box-shadow: 0 4px 10px rgba($color-black, 0.08);
   }
 }
 
 .assignedNumber {
   @include flex-center;
-  width: $spacing-6;
-  height: $spacing-6;
-  background: $color-primary-600;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, $color-primary-500, $color-primary-700);
   color: $color-white;
   border-radius: $radius-full;
-  font-size: $font-sm;
-  font-weight: $font-weight-bold;
+  font-size: 12px;
+  font-weight: bold;
+  flex-shrink: 0;
 }
 
 .assignedInfo {
@@ -479,6 +435,7 @@
   @include flex(row, space-between, center);
   flex-wrap: wrap;
   gap: $spacing-2;
+  min-width: 0;
 }
 
 .assignedName {
@@ -492,210 +449,100 @@
 }
 
 .assignedCode {
-  font-size: $font-xs;
+  font-size: 11px;
   color: $color-gray-500;
   font-family: monospace;
+  background: $color-gray-100;
+  padding: 1px 6px;
+  border-radius: $radius-sm;
 }
 
-.assignedMarks {
-  @include flex(row, flex-start, center, $spacing-2);
-}
-
-
-
-.emptyList,
-.emptyAssigned {
-  text-align: center;
-  padding: $spacing-8;
-
-  p {
-    color: $color-gray-500;
-    font-size: $font-sm;
-  }
-}
-
-/* Custom Marks Styles */
+/* Badges & Marks */
 .overriddenBadge {
-  margin-left: $spacing-2;
-  padding: 2px 8px;
+  padding: 1px 6px;
   background: linear-gradient(135deg, rgba($color-warning, 0.15), rgba($color-warning, 0.05));
-  color: $color-warning;
+  color: darken($color-warning, 15%);
   border-radius: $radius-full;
-  font-size: $font-xs;
-  font-weight: $font-weight-medium;
+  font-size: 10px;
+  font-weight: bold;
   border: 1px solid rgba($color-warning, 0.3);
 }
 
-.marksContainer {
-  display: inline-flex;
-  align-items: center;
-  gap: $spacing-2;
+.assignedMarks {
+  @include flex(row, flex-end, center, $spacing-2);
 }
 
+.marksContainer {
+  @include flex(row, center, center);
+}
+
+.marks100,
+.marks50,
 .marksCustom {
   padding: 2px 8px;
   border-radius: $radius-sm;
-  font-size: $font-xs;
-  font-weight: $font-weight-bold;
-  background: linear-gradient(135deg, $color-warning, darken($color-warning, 10%));
-  color: $color-white;
-  position: relative;
-  
-  &::after {
-    content: '✨';
-    position: absolute;
-    right: -8px;
-    top: -8px;
-    font-size: 10px;
-  }
+  font-size: 12px;
+  font-weight: bold;
 }
 
-.originalMarks {
-  font-size: $font-xs;
-  color: $color-gray-500;
-  text-decoration: line-through;
-  margin-left: $spacing-1;
+.marks100 {
+  background: rgba($color-primary-500, 0.1);
+  color: $color-primary-700;
+}
+
+.marks50 {
+  background: rgba($color-info, 0.1);
+  color: $color-info;
+}
+
+.marksCustom {
+  background: linear-gradient(135deg, $color-warning, darken($color-warning, 10%));
+  color: $color-white;
 }
 
 .marksBreakdown {
-  display: inline-flex;
-  align-items: center;
-  gap: $spacing-3;
-  margin-left: $spacing-3;
-  padding-left: $spacing-3;
+  @include flex(row, center, center, $spacing-2);
+  padding-left: $spacing-2;
   border-left: 1px solid $color-gray-200;
 }
 
-.academicMarks, .behavioralMarks {
-  font-size: $font-xs;
+.academicMarks,
+.behavioralMarks {
+  font-size: 11px;
+  font-weight: bold;
   color: $color-gray-600;
-  
-  &:hover {
-    color: $color-primary-600;
-  }
+  white-space: nowrap;
 }
 
-/* Enhanced assigned item for better visual hierarchy */
-.assignedItem {
-  @include flex(row, flex-start, center, $spacing-3);
-  padding: $spacing-4;
-  background: $color-gray-50;
-  border-radius: $radius-md;
-  transition: all $transition-base;
-  border-left: 3px solid transparent;
-  
-  &:hover {
-    background: $color-gray-100;
-    transform: translateX(4px);
-    border-left-color: $color-primary-500;
-  }
-}
-
-/* Dark Theme */
+/* ============ 8. DARK THEME ============ */
 [data-theme="dark"] {
-  .classSubjectPage {
-    background: $color-gray-900;
-  }
+  .classSubjectPage { background: $color-gray-900; }
 
-  .statCard,
-  .formCard,
-  .configListCard,
-  .assignedSubjectsCard {
+  .statCard, .setupCard, .subjectCard, .configListCard {
     background: $color-gray-800;
-  }
-
-  .statLabel {
-    color: $color-gray-400;
-  }
-
-  .formTitle {
-    color: $color-gray-100;
-    border-bottom-color: $color-gray-700;
-  }
-
-  .formGroup label {
-    color: $color-gray-300;
-  }
-
-  .subjectChecklist {
     border-color: $color-gray-700;
   }
 
-  .checkboxLabel:hover {
-    background: rgba($color-primary-800, 0.3);
-  }
-
-  .configItem {
+  .formGroup label { color: $color-gray-300; }
+  .formGroup select, .markInput input {
     background: $color-gray-700;
-
-    &:hover {
-      background: $color-gray-600;
-    }
-
-    &.active {
-      background: rgba($color-primary-600, 0.2);
-      border-color: $color-primary-500;
-
-      strong {
-        color: $color-primary-300;
-      }
-    }
-
-    .overriddenBadge {
-    background: linear-gradient(135deg, rgba($color-warning, 0.25), rgba($color-warning, 0.1));
-  }
-  
-  .originalMarks {
-    color: $color-gray-500;
-  }
-  
-  .marksBreakdown {
-    border-left-color: $color-gray-700;
-  }
-  
-  .academicMarks, .behavioralMarks {
-    color: $color-gray-400;
-  }
-  }
-
-  .configInfo strong,
-  .assignedName strong {
+    border-color: $color-gray-600;
     color: $color-gray-100;
   }
 
-  .assignedItem {
+  .cardHeader { border-bottom-color: $color-gray-700; h3 { color: $color-gray-100; } }
+  .markInput label { color: $color-gray-400; }
+  .formTitle { color: $color-gray-100; border-bottom-color: $color-gray-700; }
+
+  .configItem {
     background: $color-gray-700;
-
-    &:hover {
-      background: $color-gray-600;
-    }
+    &:hover { background: $color-gray-600; }
+    &.active { background: rgba($color-primary-600, 0.2); }
   }
+  .configInfo strong { color: $color-gray-100; }
 
-  .selectedPreview {
-    background: rgba($color-primary-900, 0.3);
-    border-color: rgba($color-primary-700, 0.3);
-  }
-
-  .previewHeader strong {
-    color: $color-primary-300;
-  }
-
-  .previewItem {
-    background: $color-gray-700;
-
-    &:hover {
-      background: $color-gray-600;
-    }
-  }
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .formContainer {
-    grid-template-columns: 1fr;
-  }
-
-  .pageTitle {
-    font-size: $font-lg;
+  .actionFooter {
+    background: rgba($color-gray-800, 0.95);
+    border-top-color: $color-gray-700;
   }
 }

@@ -1,7 +1,7 @@
 // components/AssignedSubjects.tsx
 import React from "react";
 import styles from "../../styles/DashboardPages/AssignClassSub.module.scss";
-import type { ClassConfig } from "../../types/loginTypes/subjectTypes";
+import type { ClassConfig } from "../../types/subjectTypes";
 
 interface AssignedSubjectsProps {
   selectedClass: string;
@@ -106,9 +106,6 @@ const AssignedSubjects: React.FC<AssignedSubjectsProps> = ({
                         🎯 {effectiveMarks.behavioralMarks}
                       </span>
                     </div>
-
-                   
-
                   </div>
                 </div>
               </div>
