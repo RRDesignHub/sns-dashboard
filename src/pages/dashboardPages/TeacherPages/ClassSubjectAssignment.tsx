@@ -8,7 +8,6 @@ import StatsCards from "../../../components/DashboardComponents/StatsCards";
 import ClassList from "../../../components/DashboardComponents/ClassLists";
 import Swal from "sweetalert2";
 
-// ✅ The new structure for selected subjects
 export interface AssignedSubject {
   subjectId: string;
   nameBn: string;
@@ -23,7 +22,6 @@ export interface AssignedSubject {
 }
 
 const ClassSubjectAssignment: React.FC = () => {
-  // Class State
   const [classInfo, setClassInfo] = useState({
     classId: "",
     className: "",
@@ -39,22 +37,61 @@ const ClassSubjectAssignment: React.FC = () => {
   const { subjects, classConfigs, saveMutation, deleteMutation } =
     useClassSubjects();
 
-  // Handle Class Selection
-  const handleClassSelect = (classId: string) => {
-    const existingConfig = classConfigs.find((c) => c.classId === classId);
+  // ✅ ক্লাস সিলেক্ট করার ফাংশন (গ্রুপ এবং বছরসহ)
+  const handleClassSelect = (classId: string, initialGroup: string = "") => {
     const primaryClasses = ["Play", "Nursery", "1", "2", "3", "4", "5"];
     const isPrimary = primaryClasses.includes(classId);
+
+    // বর্তমান বছর
+    const currentYear = new Date().getFullYear().toString();
 
     setClassInfo({
       classId,
       className: classId,
       section: isPrimary ? "primary" : "higher",
-      academicYear:
-        existingConfig?.academicYear || new Date().getFullYear().toString(),
-      group: existingConfig?.group || "",
+      academicYear: currentYear,
+      group: initialGroup,
     });
 
-    // If config exists, load it. If not, clear the list.
+    // ✅ কনফিগ খোঁজা
+    const existingConfig = classConfigs.find(
+      (c) =>
+        c.classId === classId &&
+        c.academicYear === currentYear &&
+        (c.group || "") === (initialGroup || ""),
+    );
+
+    if (existingConfig) {
+      setAssignedSubjects(
+        existingConfig.subjects.map((s: any) => ({
+          subjectId: s.subjectId._id,
+          nameBn: s.subjectId.nameBn,
+          code: s.subjectId.code,
+          totalMarks: s.subjectId.totalMarks,
+          markDistribution: s.markDistribution || {
+            written: 0,
+            mcq: 0,
+            practical: 0,
+            behavioral: 0,
+          },
+        })),
+      );
+    } else {
+      setAssignedSubjects([]);
+    }
+  };
+
+  // ✅ শিক্ষাবর্ষ পরিবর্তনের ফাংশন
+  const handleYearChange = (newYear: string) => {
+    setClassInfo({ ...classInfo, academicYear: newYear });
+
+    const existingConfig = classConfigs.find(
+      (c) =>
+        c.classId === classInfo.classId &&
+        c.academicYear === newYear &&
+        (c.group || "") === (classInfo.group || ""),
+    );
+
     if (existingConfig) {
       setAssignedSubjects(
         existingConfig.subjects.map((s: any) => ({
@@ -124,6 +161,19 @@ const ClassSubjectAssignment: React.FC = () => {
     if (assignedSubjects.length === 0)
       return Swal.fire("সতর্কতা", "অন্তত একটি বিষয় যুক্ত করুন", "warning");
 
+    // ৯ম-১০ম এর জন্য গ্রুপ বাধ্যতামূলক
+    if (
+      classInfo.section === "higher" &&
+      ["9", "10"].includes(classInfo.classId) &&
+      !classInfo.group
+    ) {
+      return Swal.fire(
+        "সতর্কতা",
+        "৯ম ও ১০ম শ্রেণির জন্য গ্রুপ নির্বাচন আবশ্যক",
+        "warning",
+      );
+    }
+
     // Validate math
     for (const sub of assignedSubjects) {
       const dist = sub.markDistribution;
@@ -169,7 +219,6 @@ const ClassSubjectAssignment: React.FC = () => {
       <StatsCards totalClasses={12} configuredClasses={classConfigs.length} />
 
       <div className={styles.formContainer}>
-        {/* ✅ Custom Setup Form replacing ClassSelectForm */}
         <div className={styles.setupCard}>
           <div className={styles.grid}>
             {/* Class Select */}
@@ -210,11 +259,9 @@ const ClassSubjectAssignment: React.FC = () => {
               </label>
               <select
                 value={classInfo.academicYear}
-                onChange={(e) =>
-                  setClassInfo({ ...classInfo, academicYear: e.target.value })
-                }
+                onChange={(e) => handleYearChange(e.target.value)}
               >
-                {["2027", "2026", "2025", "2024"].map((year) => (
+                {["2027", "2026"].map((year) => (
                   <option key={year} value={year}>
                     {year}
                   </option>
@@ -232,7 +279,7 @@ const ClassSubjectAssignment: React.FC = () => {
                   <select
                     value={classInfo.group}
                     onChange={(e) =>
-                      setClassInfo({ ...classInfo, group: e.target.value })
+                      handleClassSelect(classInfo.classId, e.target.value)
                     }
                   >
                     <option value="">-- গ্রুপ নির্বাচন করুন --</option>
@@ -266,7 +313,7 @@ const ClassSubjectAssignment: React.FC = () => {
           </div>
         </div>
 
-        {/* ✅ Subject & Marks List */}
+        {/* Subject List */}
         <div className={styles.subjectList}>
           {assignedSubjects.length === 0 ? (
             <div className={styles.emptyState}>
@@ -390,7 +437,6 @@ const ClassSubjectAssignment: React.FC = () => {
           )}
         </div>
 
-        {/* Save Button */}
         {assignedSubjects.length > 0 && (
           <div className={styles.actionFooter}>
             <button
@@ -408,7 +454,11 @@ const ClassSubjectAssignment: React.FC = () => {
         <ClassList
           classConfigs={classConfigs}
           selectedClass={classInfo.classId}
-          onClassClick={(config) => handleClassSelect(config.classId)}
+          selectedGroup={classInfo.group}
+          selectedYear={classInfo.academicYear}
+          onClassClick={(config) =>
+            handleClassSelect(config.classId, config.group || "")
+          }
           onDelete={(config) => deleteMutation.mutate(config._id!)}
         />
       </div>

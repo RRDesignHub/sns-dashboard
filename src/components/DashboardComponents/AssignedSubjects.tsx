@@ -5,49 +5,54 @@ import type { ClassConfig } from "../../types/subjectTypes";
 
 interface AssignedSubjectsProps {
   selectedClass: string;
+  selectedGroup: string; // ✅ নতুন যোগ করা হলো
+  selectedYear: string; // ✅ নতুন যোগ করা হলো
   classConfigs: ClassConfig[];
 }
 
 const AssignedSubjects: React.FC<AssignedSubjectsProps> = ({
   selectedClass,
+  selectedGroup,
+  selectedYear,
   classConfigs,
 }) => {
   if (!selectedClass) return null;
 
-  const selectedConfig = classConfigs.find((c) => c.classId === selectedClass);
+  // ✅ সঠিক কনফিগ খোঁজা (ক্লাস + গ্রুপ + বছর)
+  const selectedConfig = classConfigs.find(
+    (c) =>
+      c.classId === selectedClass &&
+      (c.group || "") === (selectedGroup || "") &&
+      c.academicYear === selectedYear,
+  );
 
   if (!selectedConfig) return null;
 
-  // Helper function to get effective marks (check customConfig first)
+  // ✅ নতুন markDistribution স্ট্রাকচার অনুযায়ী মার্কস রিটার্ন
   const getEffectiveMarks = (assigned: any) => {
-    const defaultSubject = assigned.subjectId;
-    const customConfig = assigned.customConfig;
+    const subject = assigned.subjectId;
+    const dist = assigned.markDistribution || {
+      written: 0,
+      mcq: 0,
+      practical: 0,
+      behavioral: 0,
+    };
 
-    if (customConfig) {
-      // ✅ Custom marks exist - use them
-      return {
-        totalMarks: customConfig.totalMarks,
-        academicMarks: customConfig.academicMarks,
-        behavioralMarks: customConfig.behavioralMarks,
-        isOverridden: true,
-        defaultTotalMarks: defaultSubject.totalMarks,
-      };
-    } else {
-      // ❌ No custom marks - use default
-      return {
-        totalMarks: defaultSubject.totalMarks,
-        academicMarks: defaultSubject.academicMarks,
-        behavioralMarks: defaultSubject.behavioralMarks,
-        isOverridden: false,
-        defaultTotalMarks: defaultSubject.totalMarks,
-      };
-    }
+    return {
+      totalMarks: subject.totalMarks,
+      written: dist.written,
+      mcq: dist.mcq,
+      practical: dist.practical,
+      behavioral: dist.behavioral,
+    };
   };
 
   return (
     <div className={styles.assignedSubjectsCard}>
       <h3 className={styles.formTitle}>
-        {selectedConfig.className} - নির্ধারিত বিষয়সমূহ
+        {selectedConfig.className}{" "}
+        {selectedConfig.group ? `(${selectedConfig.group})` : ""} - নির্ধারিত
+        বিষয়সমূহ
       </h3>
 
       {selectedConfig.subjects.length === 0 ? (
@@ -57,7 +62,6 @@ const AssignedSubjects: React.FC<AssignedSubjectsProps> = ({
       ) : (
         <div className={styles.assignedList}>
           {selectedConfig.subjects.map((assigned, idx) => {
-            // subjectId is populated from SubjectMaster
             const subject = assigned.subjectId as any;
             const effectiveMarks = getEffectiveMarks(assigned);
 
@@ -71,40 +75,36 @@ const AssignedSubjects: React.FC<AssignedSubjectsProps> = ({
                   <div className={styles.assignedName}>
                     <strong>{subject.nameBn || subject.name}</strong>
                     <span className={styles.assignedCode}>{subject.code}</span>
-
-                    {/* Show badge if marks are overridden */}
-                    {effectiveMarks.isOverridden && (
-                      <span className={styles.overriddenBadge}>
-                        ⚡ Changed Marks
-                      </span>
-                    )}
                   </div>
 
                   {/* Marks Display */}
                   <div className={styles.assignedMarks}>
-                    {/* Show effective marks with tooltip */}
                     <div className={styles.marksContainer}>
-                      <span
-                        className={
-                          effectiveMarks.totalMarks === 100
-                            ? styles.marks100
-                            : effectiveMarks.totalMarks === 50
-                              ? styles.marks50
-                              : styles.marksCustom
-                        }
-                      >
+                      <span className={styles.marksCustom}>
                         {effectiveMarks.totalMarks}
                       </span>
                     </div>
 
-                    {/* Academic & Behavioral breakdown */}
+                    {/* ✅ নতুন ব্রেকডাউন (W, M, P, B) */}
                     <div className={styles.marksBreakdown}>
                       <span className={styles.academicMarks}>
-                        📝 {effectiveMarks.academicMarks}
+                        📝 W: {effectiveMarks.written}
                       </span>
-                      <span className={styles.behavioralMarks}>
-                        🎯 {effectiveMarks.behavioralMarks}
-                      </span>
+                      {effectiveMarks.mcq > 0 && (
+                        <span className={styles.academicMarks}>
+                          🔘 M: {effectiveMarks.mcq}
+                        </span>
+                      )}
+                      {effectiveMarks.practical > 0 && (
+                        <span className={styles.academicMarks}>
+                          🔬 P: {effectiveMarks.practical}
+                        </span>
+                      )}
+                      {effectiveMarks.behavioral > 0 && (
+                        <span className={styles.behavioralMarks}>
+                          🎯 B: {effectiveMarks.behavioral}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>

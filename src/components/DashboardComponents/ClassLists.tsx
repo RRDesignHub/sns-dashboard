@@ -9,6 +9,8 @@ import AssignedSubjects from "./AssignedSubjects";
 interface ClassListProps {
   classConfigs: ClassConfig[];
   selectedClass: string;
+  selectedGroup: string; // ✅ নতুন
+  selectedYear: string; // ✅ নতুন
   onClassClick: (config: ClassConfig) => void;
   onDelete: (config: ClassConfig) => void;
 }
@@ -16,18 +18,19 @@ interface ClassListProps {
 const ClassList: React.FC<ClassListProps> = ({
   classConfigs,
   selectedClass,
+  selectedGroup,
+  selectedYear,
   onClassClick,
   onDelete,
 }) => {
   const handleDeleteClick = (e: React.MouseEvent, config: ClassConfig) => {
     e.stopPropagation();
 
-    // Show confirmation dialog
     Swal.fire({
       title: "আপনি কি নিশ্চিত?",
       html: `
         <div style="text-align: left; margin-top: 20px;">
-          <p><strong>${config.className}</strong> ক্লাসের জন্য নির্ধারিত</p>
+          <p><strong>${config.className} (${config.group || "No Group"})</strong> ক্লাসের জন্য নির্ধারিত</p>
           <p><strong>${config.subjects.length} টি বিষয়</strong> সম্পূর্ণ মুছে যাবে!</p>
           <p style="color: #dc2626; margin-top: 15px;">এই কাজটি পরে পূর্বাবস্থায় ফিরানো যাবে না।</p>
         </div>
@@ -62,29 +65,43 @@ const ClassList: React.FC<ClassListProps> = ({
       <div className={styles.configListCard}>
         <h3 className={styles.formTitle}>নির্ধারিত ক্লাসের তালিকা</h3>
         <div className={styles.configList}>
-          {classConfigs.map((config) => (
-            <div
-              key={config._id}
-              className={`${styles.configItem} ${selectedClass === config.classId ? styles.active : ""}`}
-              onClick={() => onClassClick(config)}
-            >
-              <div className={styles.configInfo}>
-                <strong>{config.className}</strong>
-                <span>{config.subjects.length} টি বিষয়</span>
-              </div>
-              <button
-                className={styles.deleteBtn}
-                onClick={(e) => handleDeleteClick(e, config)}
-                title="মুছে ফেলুন"
+          {classConfigs.map((config) => {
+            // ✅ অ্যাক্টিভ চেক: ক্লাস, গ্রুপ এবং বছর তিনটিই মিলতে হবে
+            const isActive =
+              config.classId === selectedClass &&
+              (config.group || "") === (selectedGroup || "") &&
+              config.academicYear === selectedYear;
+
+            return (
+              <div
+                key={config._id}
+                className={`${styles.configItem} ${isActive ? styles.active : ""}`}
+                onClick={() => onClassClick(config)}
               >
-                <FaTrash />
-              </button>
-            </div>
-          ))}
+                <div className={styles.configInfo}>
+                  <strong>
+                    {config.className} {config.group ? `(${config.group})` : ""}
+                  </strong>
+                  <span>
+                    {config.subjects.length} টি বিষয় | {config.academicYear}
+                  </span>
+                </div>
+                <button
+                  className={styles.deleteBtn}
+                  onClick={(e) => handleDeleteClick(e, config)}
+                  title="মুছে ফেলুন"
+                >
+                  <FaTrash />
+                </button>
+              </div>
+            );
+          })}
         </div>
         {selectedClass && (
           <AssignedSubjects
             selectedClass={selectedClass}
+            selectedGroup={selectedGroup} // ✅ পাস করুন
+            selectedYear={selectedYear} // ✅ পাস করুন
             classConfigs={classConfigs}
           />
         )}

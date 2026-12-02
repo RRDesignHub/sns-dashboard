@@ -31,6 +31,7 @@ export interface ClassConfig {
   section: "primary" | "secondary";
   academicYear: string;
   subjects: AssignedSubject[];
+  group?: string;
   createdBy?: string;
   updatedBy?: string;
   createdAt?: string;
