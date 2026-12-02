@@ -6,7 +6,7 @@ export interface StudentSearchResult {
   classRoll: string;
   className: string;
   classId: string;
-  section: string;
+  section: "primary" | "higher";
   group?: string;
   image?: string;
 }
@@ -16,7 +16,7 @@ export interface ExamInfo {
   _id: string;
   name: string;
   nameBn: string;
-  examType: "semester" | "yearly";
+  examType: "semester" | "yearly" | "test" | "pre-test" | "model-test";
   academicYear: string;
   session: string;
   startDate: string;
@@ -26,58 +26,30 @@ export interface ExamInfo {
   feeMonths: number;
 }
 
-// Subject with effective marks
+// ✅ নতুন: Mark Distribution
+export interface MarkDistribution {
+  written: number;
+  mcq: number;
+  practical: number;
+  behavioral: number;
+}
+
+// ✅ নতুন: Subject with mark distribution
 export interface SubjectWithMarks {
   _id: string;
   name: string;
   nameBn: string;
   code: string;
-  totalMarks: number; // ✅ From API (effective marks)
-  academicMarks: number; // ✅ From API (effective marks)
-  behavioralMarks: number; // ✅ From API (effective marks)
-  order: number;
-  isActive: boolean;
-  hasCustomConfig: boolean; // ✅ Whether marks are overridden
-  defaultTotalMarks?: number; // Original marks (if overridden)
+  totalMarks: number;
+  markDistribution: MarkDistribution;
 }
 
-// Form data for subject marks
+// ✅ নতুন: Subject marks entry (written, mcq, practical)
 export interface SubjectMarksEntry {
   subjectId: string;
-  academicMarks: number;
-}
-
-// Complete result form data
-export interface ResultFormData {
-  studentId: string;
-  studentInfo: {
-    studentId: string;
-    name: string;
-    roll: number;
-    className: string;
-  };
-  examId: string;
-  examInfo: {
-    name: string;
-    academicYear: string;
-  };
-  attendance: {
-    present: number;
-    total: number;
-  };
-  meetings: {
-    attended: number;
-    total: number;
-  };
-  fees: {
-    paid: number;
-    total: number;
-  };
-  discipline: {
-    obtained: number;
-    total: number;
-  };
-  subjects: SubjectMarksEntry[];
+  obtainedWritten: number;
+  obtainedMcq: number;
+  obtainedPractical: number;
 }
 
 // Grade result
@@ -89,24 +61,30 @@ export interface GradeResult {
   gpa: number;
   isPassed: boolean;
 }
+
+// Subject result (for result display/print)
 export interface SubjectResult {
   subjectId: string;
   name: string;
   nameBn: string;
   code: string;
   totalMarks: number;
-  academicMarks: number;
+  writtenMarks: number;
+  obtainedWritten: number;
+  mcqMarks: number;
+  obtainedMcq: number;
+  practicalMarks: number;
+  obtainedPractical: number;
   behavioralMarks: number;
+  obtainedBehavioral: number;
   obtainedAcademic: number;
   obtainedTotal: number;
   grade: string;
   gpa: number;
   isPassed: boolean;
-  customConfig?: {
-    originalTotalMarks: number;
-  };
 }
 
+// Behavioral data (for primary only)
 export interface BehavioralData {
   attendance: { present: number; total: number; marks: number };
   meetings: { attended: number; total: number; marks: number };
@@ -115,9 +93,9 @@ export interface BehavioralData {
   totalBehavioralMarks: number;
 }
 
+// Complete result data (from server)
 export interface ResultData {
   _id: string;
-
   academicYear: string;
   studentSnapshot: {
     studentId: string;
@@ -129,7 +107,7 @@ export interface ResultData {
     name: string;
     examType: string;
   };
-  behavioralData: BehavioralData;
+  behavioralData?: BehavioralData;
   subjectResults: SubjectResult[];
   summary: {
     totalSubjects: number;
@@ -146,6 +124,7 @@ export interface ResultData {
   createdAt: string;
 }
 
+// Print modal props
 export interface ResultPrintModalProps {
   resultId: string;
   onClose: () => void;

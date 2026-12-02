@@ -28,7 +28,7 @@ export interface ClassConfig {
   _id?: string;
   classId: string;
   className: string;
-  section: "primary" | "secondary";
+  section: "primary" | "higher";
   academicYear: string;
   subjects: AssignedSubject[];
   group?: string;

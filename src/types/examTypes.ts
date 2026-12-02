@@ -1,8 +1,8 @@
 export interface Exam {
   _id?: string;
   name: string; // Exam name: "1st Semester", "Final Exam"
-  examType: "semester" | "yearly"; // Type of exam
-  section: "primary" | "secondary";
+  examType: "semester" | "yearly" | "test" | "pre-test" | "model-test"; // Type of exam
+  section: "primary" | "higher";
   academicYear: string; // "2026"
 
   // Dates
@@ -23,8 +23,8 @@ export interface Exam {
 
 export interface ExamFormData {
   name: string;
-  examType: "semester" | "yearly";
-  section: "primary" | "secondary";
+  examType: "semester" | "yearly" | "test" | "pre-test" | "model-test";
+  section: "primary" | "higher";
   academicYear: string;
   startDate: string;
   endDate: string;

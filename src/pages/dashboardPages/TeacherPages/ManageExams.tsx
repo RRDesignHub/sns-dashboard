@@ -326,7 +326,12 @@ const ManageExams: React.FC = () => {
                     onChange={(e) =>
                       setFormData({
                         ...formData,
-                        examType: e.target.value as "semester" | "yearly",
+                        examType: e.target.value as
+                          | "semester"
+                          | "yearly"
+                          | "test"
+                          | "pre-test"
+                          | "model-test",
                       })
                     }
                   >
@@ -343,12 +348,12 @@ const ManageExams: React.FC = () => {
                     onChange={(e) =>
                       setFormData({
                         ...formData,
-                        section: e.target.value as "primary" | "secondary",
+                        section: e.target.value as "primary" | "higher",
                       })
                     }
                   >
                     <option value="primary">প্রাথমিক (প্লে - ৫ম)</option>
-                    <option value="secondary">উচ্চ (৬ষ্ঠ - ১০ম)</option>
+                    <option value="higher">উচ্চ (৬ষ্ঠ - ১০ম)</option>
                   </select>
                 </div>
               </div>

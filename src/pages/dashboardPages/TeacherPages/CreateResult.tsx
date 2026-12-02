@@ -23,6 +23,7 @@ import SubjectMarksInput from "../../../components/DashboardComponents/SubjectsM
 const CreateResult: React.FC = () => {
   // ==================== STATE MANAGEMENT ====================
   const axiosSecure = useAxiosSecure();
+
   // Search state
   const [searchType, setSearchType] = useState<"roll" | "studentId">("roll");
   const [searchClass, setSearchClass] = useState("");
@@ -38,7 +39,7 @@ const CreateResult: React.FC = () => {
   const [selectedExam, setSelectedExam] = useState<ExamInfo | null>(null);
   const [classSubjects, setClassSubjects] = useState<SubjectWithMarks[]>([]);
 
-  // Form data
+  // Form data (Behavioral)
   const [attendanceDays, setAttendanceDays] = useState({
     present: 0,
     total: 0,
@@ -48,16 +49,16 @@ const CreateResult: React.FC = () => {
     total: 0,
   });
   const [feeMonths, setFeeMonths] = useState({ paid: 0, total: 0 });
-  const [subjectMarks, setSubjectMarks] = useState<SubjectMarksEntry[]>([]);
-  // Decipline state
   const [disciplineMarks, setDisciplineMarks] = useState(5);
+
+  // Form data (Subjects)
+  const [subjectMarks, setSubjectMarks] = useState<SubjectMarksEntry[]>([]);
+
   // UI state
   const [activeTab, setActiveTab] = useState<"search" | "marks">("search");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // ==================== HELPER FUNCTIONS ====================
-
-  // Calculate grade from percentage
   const calculateGrade = (percentage: number): GradeResult => {
     if (percentage >= 80)
       return {
@@ -123,80 +124,23 @@ const CreateResult: React.FC = () => {
     };
   };
 
-  // Calculate subject total and grade
-  const calculateSubjectResult = (
-    academicObtained: number,
-    subject: SubjectWithMarks,
-    globalBehavioralTotal: number,
-  ): {
-    obtainedTotal: number;
-    grade: string;
-    gpa: number;
-    isPassed: boolean;
-    percentage: number;
-  } => {
-    let obtainedTotal;
-    if (subject.totalMarks === 100) {
-      obtainedTotal = Math.round(academicObtained + globalBehavioralTotal);
-    } else {
-      obtainedTotal = Math.round(academicObtained);
-    }
-
-    const percentage = Math.round((obtainedTotal / subject.totalMarks) * 100);
-
-    // ✅ শুধু মোট মার্কের ৩৩% চেক করবে (আলাদা একাডেমিক/বিহেভিওরাল নয়)
-    const passMarks = Math.ceil((subject.totalMarks * 33) / 100);
-    const isPassed = obtainedTotal >= passMarks;
-
-    let grade = "F";
-    let gpa = 0.0;
-
-    if (isPassed) {
-      const gradeResult = calculateGrade(percentage);
-      grade = gradeResult.grade;
-      gpa = gradeResult.gpa;
-    }
-
-    return {
-      obtainedTotal,
-      percentage,
-      grade,
-      gpa,
-      isPassed,
-    };
-  };
-
   // ==================== HANDLERS ====================
-
-  // Handle student search
   const handleSearch = async () => {
-    // Validation
     if (searchType === "roll") {
-      if (!searchClass) {
-        Swal.fire("সতর্কতা!", "দয়া করে ক্লাস নির্বাচন করুন", "warning");
-        setIsSearching(false);
-        return;
-      }
-      if (!searchRoll) {
-        Swal.fire("সতর্কতা!", "দয়া করে রোল নম্বর দিন", "warning");
-        setIsSearching(false);
-        return;
-      }
+      if (!searchClass)
+        return Swal.fire("সতর্কতা!", "দয়া করে ক্লাস নির্বাচন করুন", "warning");
+      if (!searchRoll)
+        return Swal.fire("সতর্কতা!", "দয়া করে রোল নম্বর দিন", "warning");
     } else {
-      if (!searchStudentId) {
-        Swal.fire("সতর্কতা!", "দয়া করে শিক্ষার্থী আইডি দিন", "warning");
-        setIsSearching(false);
-        return;
-      }
+      if (!searchStudentId)
+        return Swal.fire("সতর্কতা!", "দয়া করে শিক্ষার্থী আইডি দিন", "warning");
     }
 
     setIsSearching(true);
 
     try {
       let response;
-
       if (searchType === "roll") {
-        // ✅ Convert classId to className for database query
         const classMap: Record<string, string> = {
           play: "Play",
           nursery: "Nursery",
@@ -205,31 +149,29 @@ const CreateResult: React.FC = () => {
           "class-3": "3",
           "class-4": "4",
           "class-5": "5",
+          "class-6": "6",
+          "class-7": "7",
+          "class-8": "8",
+          "class-9": "9",
+          "class-10": "10",
         };
-
         const className = classMap[searchClass];
 
-        // Search by class + roll
         response = await axiosSecure.get("/api/result/student-data", {
           params: {
-            className: className,
+            className,
             classRoll: searchRoll,
             academicYear: new Date().getFullYear().toString(),
           },
         });
       } else {
-        // Search by student ID
         response = await axiosSecure.get("/api/result/student-data", {
-          params: {
-            studentId: searchStudentId,
-          },
+          params: { studentId: searchStudentId },
         });
       }
 
-      // Set found student
       setFoundStudent(response.data.data);
 
-      // After finding student, fetch available exams for that class
       const examsResponse = await axiosSecure.get("/api/exams/class", {
         params: {
           className: response.data.data.className,
@@ -238,49 +180,74 @@ const CreateResult: React.FC = () => {
       });
 
       setAvailableExams(examsResponse.data.data);
-      setIsSearching(false);
       setActiveTab("marks");
     } catch (error: any) {
-      setIsSearching(false);
       Swal.fire(
         "ত্রুটি!",
         error.response?.data?.message || "শিক্ষার্থী খুঁজে পাওয়া যায়নি",
         "error",
       );
+    } finally {
+      setIsSearching(false);
     }
   };
 
-  // Handle exam selection
   const handleExamSelect = async (exam: ExamInfo) => {
     setSelectedExam(exam);
-    setAttendanceDays({ present: 0, total: exam.totalWorkdays });
-    setMeetingAttendance({ attended: 0, total: exam.totalGuardianMeetings });
-    setFeeMonths({ paid: 0, total: exam.feeMonths });
+    // ✅ || 0 দেওয়া হলো যাতে হাই স্কুলের ক্ষেত্রে NaN না আসে
+    setAttendanceDays({ present: 0, total: exam.totalWorkdays || 0 });
+    setMeetingAttendance({
+      attended: 0,
+      total: exam.totalGuardianMeetings || 0,
+    });
+    setFeeMonths({ paid: 0, total: exam.feeMonths || 0 });
+    setDisciplineMarks(5);
+
+    if (!foundStudent?.section) {
+      const isPrimaryClass = [
+        "Play",
+        "Nursery",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+      ].includes(foundStudent?.className || "");
+      setFoundStudent((prev) =>
+        prev
+          ? { ...prev, section: isPrimaryClass ? "primary" : "higher" }
+          : null,
+      );
+    }
 
     try {
-      // Fetch class subjects from API
+      // ✅ গ্রুপ পাস করা হলো ৯ম-১০ম এর জন্য
       const subjectsResponse = await axiosSecure.get(
-        `/api/subjects/class/${foundStudent?.classId}/subjects/${exam.academicYear}`,
+        `/api/subjects/class/${foundStudent?.classId}/subjects/${exam.academicYear}?group=${foundStudent?.group || ""}`,
       );
       const subjects = subjectsResponse.data.data;
 
       setClassSubjects(subjects);
 
-      // Initialize subject marks
+      // ✅ নতুন markDistribution অনুযায়ী স্টেট ইনিশিয়ালাইজ
       const initialMarks: SubjectMarksEntry[] = subjects.map((sub: any) => ({
         subjectId: sub._id,
-        academicMarks: 0,
-        behavioralMarks: 0,
+        obtainedWritten: 0,
+        obtainedMcq: 0,
+        obtainedPractical: 0,
       }));
       setSubjectMarks(initialMarks);
     } catch (error: any) {
       console.error("Failed to fetch class subjects:", error);
-      Swal.fire("ত্রুটি!", "বিষয় তথ্য আনতে ব্যর্থ হয়েছে", "error");
+      Swal.fire(
+        "ত্রুটি!",
+        error.response?.data?.message || "বিষয় তথ্য আনতে ব্যর্থ হয়েছে",
+        "error",
+      );
       setClassSubjects([]);
     }
   };
 
-  // Update subject marks
   const updateSubjectMark = (
     subjectId: string,
     field: keyof SubjectMarksEntry,
@@ -293,27 +260,36 @@ const CreateResult: React.FC = () => {
     );
   };
 
-  // Calculate total summary
+  // ==================== SUMMARY CALCULATION ====================
   const calculateTotalSummary = () => {
-    // Round all behavioral marks
-    const attendanceMark =
-      attendanceDays.total > 0
-        ? Math.round((attendanceDays.present / attendanceDays.total) * 5)
-        : 0;
+    const isPrimary = foundStudent?.section === "primary";
 
-    const meetingMark =
-      meetingAttendance.total > 0
-        ? Math.round((meetingAttendance.attended / meetingAttendance.total) * 5)
-        : 0;
+    // বিহেভিওরাল মার্ক শুধু প্রাইমারির জন্য
+    let globalBehavioralTotal = 0;
+    let attendanceMark = 0,
+      meetingMark = 0,
+      feeMark = 0,
+      disciplineMark = 0;
 
-    const feeMark =
-      feeMonths.total > 0
-        ? Math.round((feeMonths.paid / feeMonths.total) * 5)
-        : 0;
-
-    const disciplineMark = Math.round(disciplineMarks);
-    const globalBehavioralTotal =
-      attendanceMark + meetingMark + feeMark + disciplineMark;
+    if (isPrimary) {
+      attendanceMark =
+        attendanceDays.total > 0
+          ? Math.round((attendanceDays.present / attendanceDays.total) * 5)
+          : 0;
+      meetingMark =
+        meetingAttendance.total > 0
+          ? Math.round(
+              (meetingAttendance.attended / meetingAttendance.total) * 5,
+            )
+          : 0;
+      feeMark =
+        feeMonths.total > 0
+          ? Math.round((feeMonths.paid / feeMonths.total) * 5)
+          : 0;
+      disciplineMark = Math.round(disciplineMarks);
+      globalBehavioralTotal =
+        attendanceMark + meetingMark + feeMark + disciplineMark;
+    }
 
     let totalObtained = 0;
     let totalMax = 0;
@@ -321,17 +297,20 @@ const CreateResult: React.FC = () => {
     let totalGPAFromPassed = 0;
     let passedSubjectCount = 0;
 
-    // Process each subject
     for (const mark of subjectMarks) {
       const subject = classSubjects.find((s) => s._id === mark.subjectId);
       if (subject) {
-        let subjectTotal;
-        if (subject.totalMarks === 100) {
-          subjectTotal = Math.round(mark.academicMarks + globalBehavioralTotal);
-        } else {
-          subjectTotal = Math.round(mark.academicMarks);
-        }
+        // ✅ একাডেমিক = Written + MCQ + Practical
+        const obtainedAcademic =
+          (mark.obtainedWritten || 0) +
+          (mark.obtainedMcq || 0) +
+          (mark.obtainedPractical || 0);
 
+        // ✅ বিহেভিওরাল (যদি সাবজেক্টে behavioral > 0 থাকে)
+        const obtainedBehavioral =
+          subject.markDistribution.behavioral > 0 ? globalBehavioralTotal : 0;
+
+        const subjectTotal = obtainedAcademic + obtainedBehavioral;
         const passMarks = Math.ceil((subject.totalMarks * 33) / 100);
         const isPassed = subjectTotal >= passMarks;
 
@@ -341,7 +320,6 @@ const CreateResult: React.FC = () => {
         if (!isPassed) {
           hasAnyFailed = true;
         } else {
-          // ✅ শুধু পাস করা বিষয়ের GPA গণনা করবে
           const percentage = Math.round(
             (subjectTotal / subject.totalMarks) * 100,
           );
@@ -355,36 +333,20 @@ const CreateResult: React.FC = () => {
     const overallPercentage =
       totalMax > 0 ? Math.round((totalObtained / totalMax) * 100) : 0;
     const overallGrade = calculateGrade(overallPercentage);
-
-    // ✅ কোনো ফেল থাকলে সামগ্রিক ফলাফল ফেল
     const isOverallPassed = !hasAnyFailed;
 
     let finalGrade = "F";
     let averageGPA = 0;
 
-    if (isOverallPassed) {
-      averageGPA =
-        passedSubjectCount > 0 ? totalGPAFromPassed / passedSubjectCount : 0;
-
+    if (isOverallPassed && passedSubjectCount > 0) {
+      averageGPA = totalGPAFromPassed / passedSubjectCount;
       if (averageGPA >= 5.0) finalGrade = "A+";
       else if (averageGPA >= 4.0) finalGrade = "A";
       else if (averageGPA >= 3.5) finalGrade = "A-";
       else if (averageGPA >= 3.0) finalGrade = "B";
       else if (averageGPA >= 2.0) finalGrade = "C";
       else if (averageGPA >= 1.0) finalGrade = "D";
-      else finalGrade = "F";
-    } else {
-      averageGPA = 0;
-      finalGrade = "F";
     }
-
-    const behavioral = {
-      attendance: { marks: attendanceMark },
-      meetings: { marks: meetingMark },
-      fees: { marks: feeMark },
-      discipline: { marks: disciplineMark },
-      totalBehavioralMarks: globalBehavioralTotal,
-    };
 
     return {
       totalObtained,
@@ -395,96 +357,130 @@ const CreateResult: React.FC = () => {
       finalGrade,
       isPassed: isOverallPassed,
       hasAnyFailed,
-      behavioral,
+      globalBehavioralTotal,
+      behavioralBreakdown: {
+        attendanceMark,
+        meetingMark,
+        feeMark,
+        disciplineMark,
+      },
     };
   };
 
   const summary = calculateTotalSummary();
 
-  // ==================== SUBMIT FUNCTION ====================
+  // ==================== SUBMIT ====================
   const handleSubmit = async () => {
-    // Validate before submit
     if (!foundStudent || !selectedExam) {
-      Swal.fire("ত্রুটি!", "শিক্ষার্থী বা পরীক্ষা নির্বাচন করেননি", "error");
-      return;
-    }
-
-    // Validate global behavioral marks
-    if (
-      attendanceDays.present < 0 ||
-      attendanceDays.present > attendanceDays.total
-    ) {
-      Swal.fire("ত্রুটি!", "উপস্থিতির সংখ্যা সঠিক নয়", "error");
-      return;
-    }
-
-    if (
-      meetingAttendance.attended < 0 ||
-      meetingAttendance.attended > meetingAttendance.total
-    ) {
-      Swal.fire("ত্রুটি!", "অভিভাবক সভায় উপস্থিতির সংখ্যা সঠিক নয়", "error");
-      return;
-    }
-
-    if (feeMonths.paid < 0 || feeMonths.paid > feeMonths.total) {
-      Swal.fire("ত্রুটি!", "ফি প্রদানের মাস সংখ্যা সঠিক নয়", "error");
-      return;
-    }
-
-    if (disciplineMarks < 0 || disciplineMarks > 5) {
-      Swal.fire(
+      return Swal.fire(
         "ত্রুটি!",
-        "শৃঙ্খলা মার্ক সঠিক নয় (০-৫ এর মধ্যে হতে হবে)",
+        "শিক্ষার্থী বা পরীক্ষা নির্বাচন করেননি",
         "error",
       );
-      return;
+    }
+    const isPrimaryClass = [
+      "Play",
+      "Nursery",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+    ].includes(foundStudent.className);
+
+    // ✅ ভ্যালিডেশন (প্রাইমারি হলে বিহেভিওরাল চেক)
+    if (isPrimaryClass) {
+      if (
+        attendanceDays.present < 0 ||
+        attendanceDays.present > attendanceDays.total
+      ) {
+        return Swal.fire("ত্রুটি!", "উপস্থিতির সংখ্যা সঠিক নয়", "error");
+      }
+      if (
+        meetingAttendance.attended < 0 ||
+        meetingAttendance.attended > meetingAttendance.total
+      ) {
+        return Swal.fire("ত্রুটি!", "অভিভাবক সভার তথ্য সঠিক নয়", "error");
+      }
+      if (feeMonths.paid < 0 || feeMonths.paid > feeMonths.total) {
+        return Swal.fire("ত্রুটি!", "ফি প্রদানের তথ্য সঠিক নয়", "error");
+      }
+      if (disciplineMarks < 0 || disciplineMarks > 5) {
+        return Swal.fire("ত্রুটি!", "শৃঙ্খলা মার্ক সঠিক নয়", "error");
+      }
     }
 
-    // Validate subject academic marks
+    // ✅ সাবজেক্ট ভ্যালিডেশন
     for (const mark of subjectMarks) {
       const subject = classSubjects.find((s) => s._id === mark.subjectId);
       if (subject) {
         if (
-          mark.academicMarks < 0 ||
-          mark.academicMarks > subject.academicMarks
+          mark.obtainedWritten < 0 ||
+          mark.obtainedWritten > subject.markDistribution.written
         ) {
-          Swal.fire(
+          return Swal.fire(
             "ত্রুটি!",
-            `${subject.nameBn} এর একাডেমিক মার্ক সঠিক নয় (০-${subject.academicMarks})`,
+            `${subject.nameBn} এর লিখিত নম্বর সঠিক নয় (০-${subject.markDistribution.written})`,
             "error",
           );
-          return;
+        }
+        if (
+          subject.markDistribution.mcq > 0 &&
+          (mark.obtainedMcq < 0 ||
+            mark.obtainedMcq > subject.markDistribution.mcq)
+        ) {
+          return Swal.fire(
+            "ত্রুটি!",
+            `${subject.nameBn} এর MCQ নম্বর সঠিক নয় (০-${subject.markDistribution.mcq})`,
+            "error",
+          );
+        }
+        if (
+          subject.markDistribution.practical > 0 &&
+          (mark.obtainedPractical < 0 ||
+            mark.obtainedPractical > subject.markDistribution.practical)
+        ) {
+          return Swal.fire(
+            "ত্রুটি!",
+            `${subject.nameBn} এর ব্যবহারিক নম্বর সঠিক নয় (০-${subject.markDistribution.practical})`,
+            "error",
+          );
         }
       }
     }
 
-    // Prepare submit data
-    const submitData = {
+    // ✅ Payload তৈরি
+    const submitData: any = {
       studentId: foundStudent._id,
       examId: selectedExam._id,
-      classId: foundStudent?.classId,
-      academicYear: selectedExam?.academicYear,
-      attendance: {
-        present: attendanceDays.present,
-        total: attendanceDays.total,
-      },
-      meetings: {
-        attended: meetingAttendance.attended,
-        total: meetingAttendance.total,
-      },
-      fees: {
-        paid: feeMonths.paid,
-        total: feeMonths.total,
-      },
-      discipline: {
-        obtained: disciplineMarks,
-        total: 5,
-      },
+      classId: foundStudent.classId,
+      academicYear: selectedExam.academicYear,
       subjects: subjectMarks.map((mark) => ({
         subjectId: mark.subjectId,
-        obtainedAcademic: mark.academicMarks,
+        obtainedWritten: mark.obtainedWritten || 0,
+        obtainedMcq: mark.obtainedMcq || 0,
+        obtainedPractical: mark.obtainedPractical || 0,
       })),
     };
+
+    // ✅ প্রাইমারি হলে বিহেভিওরাল ডাটা যোগ করুন
+    if (foundStudent.section === "primary") {
+      submitData.attendance = {
+        present: attendanceDays.present,
+        total: attendanceDays.total,
+      };
+      submitData.meetings = {
+        attended: meetingAttendance.attended,
+        total: meetingAttendance.total,
+      };
+      submitData.fees = { paid: feeMonths.paid, total: feeMonths.total };
+      submitData.discipline = { obtained: disciplineMarks, total: 5 };
+    }
+
+    // ✅ ৯ম-১০ম এর জন্য গ্রুপ
+    if (foundStudent.group) {
+      submitData.group = foundStudent.group;
+    }
 
     setIsSubmitting(true);
 
@@ -497,12 +493,9 @@ const CreateResult: React.FC = () => {
           text: "ফলাফল সফলভাবে সংরক্ষণ করা হয়েছে",
           icon: "success",
           confirmButtonColor: "#16a34a",
-        }).then(() => {
-          resetForm();
-        });
+        }).then(() => resetForm());
       }
     } catch (error: any) {
-      console.error("Submit error:", error);
       Swal.fire({
         title: "ত্রুটি!",
         text:
@@ -515,30 +508,23 @@ const CreateResult: React.FC = () => {
     }
   };
 
-  // ==================== RESET FORM FUNCTION ====================
   const resetForm = () => {
-    // Reset search state
     setSearchType("roll");
     setSearchClass("");
     setSearchRoll("");
     setSearchStudentId("");
-
-    // Reset found data
     setFoundStudent(null);
     setAvailableExams([]);
     setSelectedExam(null);
     setClassSubjects([]);
-
-    // Reset form data
     setAttendanceDays({ present: 0, total: 0 });
     setMeetingAttendance({ attended: 0, total: 0 });
     setFeeMonths({ paid: 0, total: 0 });
     setSubjectMarks([]);
-
-    // Reset UI state
     setActiveTab("search");
     setIsSubmitting(false);
   };
+
   return (
     <>
       <div className={styles.createResult}>
@@ -554,8 +540,6 @@ const CreateResult: React.FC = () => {
                 শিক্ষার্থীর ফলাফল তৈরি করতে নিচের ধাপগুলো অনুসরণ করুন
               </p>
             </div>
-
-            {/* ✅ Add Reset Button at Top Right */}
             {(foundStudent || selectedExam || subjectMarks.length > 0) && (
               <button className={styles.resetTopBtn} onClick={resetForm}>
                 <FaPlus /> নতুন ফলাফল তৈরি
@@ -580,7 +564,7 @@ const CreateResult: React.FC = () => {
             <div className={styles.stepLabel}>ফলাফল দিন</div>
           </div>
           <div className={styles.stepLine}></div>
-          <div className={`${styles.step}`}>
+          <div className={styles.step}>
             <div className={styles.stepNumber}>৩</div>
             <div className={styles.stepLabel}>সংরক্ষণ করুন</div>
           </div>
@@ -593,8 +577,6 @@ const CreateResult: React.FC = () => {
               <h3 className={styles.sectionTitle}>
                 <FaSearch /> শিক্ষার্থী খুঁজুন
               </h3>
-
-              {/* Search Type Toggle */}
               <div className={styles.searchTypeToggle}>
                 <button
                   className={`${styles.toggleBtn} ${searchType === "roll" ? styles.active : ""}`}
@@ -610,7 +592,6 @@ const CreateResult: React.FC = () => {
                 </button>
               </div>
 
-              {/* Search Form */}
               {searchType === "roll" ? (
                 <div className={styles.searchForm}>
                   <div className={styles.formGroup}>
@@ -625,11 +606,14 @@ const CreateResult: React.FC = () => {
                       <option value="nursery">Nursery</option>
                       <option value="class-1">Class 1</option>
                       <option value="class-2">Class 2</option>
-
                       <option value="class-3">Class 3</option>
                       <option value="class-4">Class 4</option>
-
                       <option value="class-5">Class 5</option>
+                      <option value="class-6">Class 6</option>
+                      <option value="class-7">Class 7</option>
+                      <option value="class-8">Class 8</option>
+                      <option value="class-9">Class 9</option>
+                      <option value="class-10">Class 10</option>
                     </select>
                   </div>
                   <div className={styles.formGroup}>
@@ -663,7 +647,7 @@ const CreateResult: React.FC = () => {
                     <input
                       type="text"
                       className={styles.textInput}
-                      placeholder="যেমন: STU-2025-001"
+                      placeholder="যেমন: SN-2026-0001"
                       value={searchStudentId}
                       onChange={(e) => setSearchStudentId(e.target.value)}
                     />
@@ -738,14 +722,17 @@ const CreateResult: React.FC = () => {
               </div>
             </div>
 
-            {/* Behavioral Marks Section */}
-            {selectedExam && (
-              <>
+            {/* ✅ Behavioral Marks Section (Only Primary) */}
+            {selectedExam &&
+              ["Play", "Nursery", "1", "2", "3", "4", "5"].includes(
+                foundStudent.className,
+              ) && (
                 <div className={styles.behavioralCard}>
                   <h3 className={styles.sectionTitle}>
                     <FaInfoCircle /> আচরণগত মূল্যায়ন (সর্বোচ্চ ২০ মার্ক)
                   </h3>
                   <div className={styles.behavioralGrid}>
+                    {/* Attendance */}
                     <div className={styles.behavioralItem}>
                       <label>📅 উপস্থিতি</label>
                       <div className={styles.rangeInput}>
@@ -756,7 +743,6 @@ const CreateResult: React.FC = () => {
                           value={attendanceDays.present}
                           onChange={(e) => {
                             let value = Number(e.target.value);
-                            // ✅ Lock between 0 and total
                             if (value < 0) value = 0;
                             if (value > attendanceDays.total)
                               value = attendanceDays.total;
@@ -771,13 +757,15 @@ const CreateResult: React.FC = () => {
                       <span className={styles.marksPreview}>
                         মার্ক:{" "}
                         {(
-                          (attendanceDays.present / attendanceDays.total) * 5 ||
-                          0
+                          (attendanceDays.present /
+                            (attendanceDays.total || 1)) *
+                            5 || 0
                         ).toFixed(1)}
                         /৫
                       </span>
                     </div>
 
+                    {/* Meetings (Fixed value to .attended) */}
                     <div className={styles.behavioralItem}>
                       <label>👪 অভিভাবক সভা</label>
                       <div className={styles.rangeInput}>
@@ -785,7 +773,7 @@ const CreateResult: React.FC = () => {
                           type="number"
                           min={0}
                           max={meetingAttendance.total}
-                          value={meetingAttendance.total}
+                          value={meetingAttendance.attended}
                           onChange={(e) => {
                             let value = Number(e.target.value);
                             if (isNaN(value)) value = 0;
@@ -804,13 +792,14 @@ const CreateResult: React.FC = () => {
                         মার্ক:{" "}
                         {(
                           (meetingAttendance.attended /
-                            meetingAttendance.total) *
+                            (meetingAttendance.total || 1)) *
                             5 || 0
                         ).toFixed(1)}
                         /৫
                       </span>
                     </div>
 
+                    {/* Fees (Fixed value to .paid) */}
                     <div className={styles.behavioralItem}>
                       <label>💰 ফি প্রদান</label>
                       <div className={styles.rangeInput}>
@@ -818,31 +807,27 @@ const CreateResult: React.FC = () => {
                           type="number"
                           min={0}
                           max={feeMonths.total}
-                          value={feeMonths.total}
+                          value={feeMonths.paid}
                           onChange={(e) => {
                             let value = Number(e.target.value);
-                            // ✅ Lock between 0 and total
                             if (value < 0) value = 0;
                             if (value > feeMonths.total)
                               value = feeMonths.total;
-                            setFeeMonths({
-                              ...feeMonths,
-                              paid: value,
-                            });
+                            setFeeMonths({ ...feeMonths, paid: value });
                           }}
                         />
                         <span>/ {feeMonths.total} মাস</span>
                       </div>
                       <span className={styles.marksPreview}>
                         মার্ক:{" "}
-                        {((feeMonths.paid / feeMonths.total) * 5 || 0).toFixed(
-                          1,
-                        )}
+                        {(
+                          (feeMonths.paid / (feeMonths.total || 1)) * 5 || 0
+                        ).toFixed(1)}
                         /৫
                       </span>
                     </div>
 
-                    {/* ✅ Discipline - Global (same for all subjects) */}
+                    {/* Discipline */}
                     <div className={styles.behavioralItem}>
                       <label>🎯 শৃঙ্খলা</label>
                       <div className={styles.rangeInput}>
@@ -851,6 +836,7 @@ const CreateResult: React.FC = () => {
                           min={0}
                           max={5}
                           value={disciplineMarks}
+                          step={0.5}
                           onChange={(e) => {
                             let value = Number(e.target.value);
                             if (isNaN(value)) value = 5;
@@ -858,7 +844,6 @@ const CreateResult: React.FC = () => {
                             if (value > 5) value = 5;
                             setDisciplineMarks(value);
                           }}
-                          step={0.5}
                         />
                         <span>/ ৫</span>
                       </div>
@@ -868,137 +853,166 @@ const CreateResult: React.FC = () => {
                     </div>
                   </div>
                 </div>
+              )}
 
-                {/* Subject Marks Entry */}
-                <div className={styles.subjectsCard}>
-                  <h3 className={styles.sectionTitle}>
-                    <MdSubject /> বিষয়ভিত্তিক প্রাপ্ত নম্বর
-                  </h3>
+            {/* ✅ Subject Marks Entry (Dynamic) */}
+            {selectedExam && (
+              <div className={styles.subjectsCard}>
+                <h3 className={styles.sectionTitle}>
+                  <MdSubject /> বিষয়ভিত্তিক প্রাপ্ত নম্বর
+                </h3>
 
-                  {/* Calculate global behavioral total once */}
-                  {(() => {
-                    const attendanceMark =
-                      (attendanceDays.present / attendanceDays.total) * 5 || 0;
-                    const meetingMark =
-                      (meetingAttendance.attended / meetingAttendance.total) *
-                        5 || 0;
-                    const feeMark = (feeMonths.paid / feeMonths.total) * 5 || 0;
-                    const globalBehavioralTotal =
-                      attendanceMark + meetingMark + feeMark + disciplineMarks;
+                {classSubjects.map((subject) => {
+                  const mark = subjectMarks.find(
+                    (m) => m.subjectId === subject._id,
+                  );
+                  const dist = subject.markDistribution;
 
-                    return classSubjects.map((subject) => {
-                      const subjectMark = subjectMarks.find(
-                        (m) => m.subjectId === subject._id,
-                      );
+                  // Local calculation for live preview
+                  const obtainedAcademic =
+                    (mark?.obtainedWritten || 0) +
+                    (mark?.obtainedMcq || 0) +
+                    (mark?.obtainedPractical || 0);
+                  const obtainedBehavioral =
+                    dist.behavioral > 0 ? summary.globalBehavioralTotal : 0;
+                  const obtainedTotal = obtainedAcademic + obtainedBehavioral;
+                  const passMarks = Math.ceil((subject.totalMarks * 33) / 100);
+                  const isPassed = obtainedTotal >= passMarks;
+                  const percentage = Math.round(
+                    (obtainedTotal / subject.totalMarks) * 100,
+                  );
+                  const grade = isPassed
+                    ? calculateGrade(percentage).grade
+                    : "F";
+                  const gpa = isPassed ? calculateGrade(percentage).gpa : 0;
 
-                      // ✅ behavioralMarks - 0 as default for non-100 mark subjects
-                      const subjectResult = subjectMark
-                        ? calculateSubjectResult(
-                            subjectMark.academicMarks,
-                            subject,
-                            globalBehavioralTotal,
-                          )
-                        : null;
-
-                      return (
-                        <div key={subject._id} className={styles.subjectEntry}>
-                          <div className={styles.subjectHeader}>
-                            <div className={styles.subjectInfo}>
-                              <strong>{subject.nameBn}</strong>
-                              <span className={styles.subjectCode}>
-                                {subject.code}
-                              </span>
-                            </div>
-                            <div className={styles.subjectTotal}>
-                              মোট: {subject.totalMarks}
-                            </div>
-                          </div>
-
-                          <div className={styles.marksGrid}>
-                            <SubjectMarksInput
-                              label="একাডেমিক"
-                              value={subjectMark?.academicMarks || 0}
-                              maxValue={subject.academicMarks}
-                              onChange={(value) =>
-                                updateSubjectMark(
-                                  subject._id,
-                                  "academicMarks",
-                                  value,
-                                )
-                              }
-                            />
-
-                            {subjectResult && (
-                              <div className={styles.subjectGrade}>
-                                <span className={styles.gradeBadge}>
-                                  {subjectResult.grade}
-                                </span>
-                                <span className={styles.gpaBadge}>
-                                  জিপিএ: {subjectResult.gpa.toFixed(1)}
-                                </span>
-                              </div>
-                            )}
-                          </div>
+                  return (
+                    <div key={subject._id} className={styles.subjectEntry}>
+                      <div className={styles.subjectHeader}>
+                        <div className={styles.subjectInfo}>
+                          <strong>{subject.nameBn}</strong>
+                          <span className={styles.subjectCode}>
+                            {subject.code}
+                          </span>
                         </div>
-                      );
-                    });
-                  })()}
-                </div>
+                        <div className={styles.subjectTotal}>
+                          মোট: {subject.totalMarks}
+                        </div>
+                      </div>
 
-                {/* Summary Card */}
-                <div className={styles.summaryCard}>
-                  <h3 className={styles.sectionTitle}>ফলাফলের সারসংক্ষেপ</h3>
-                  <div className={styles.summaryGrid}>
-                    <div className={styles.summaryItem}>
-                      <label>মোট বিষয়</label>
-                      <span>{classSubjects.length} টি</span>
+                      <div className={styles.marksGrid}>
+                        {/* ✅ Dynamic Inputs based on markDistribution */}
+                        {dist.written > 0 && (
+                          <SubjectMarksInput
+                            label="লিখিত"
+                            value={mark?.obtainedWritten || 0}
+                            maxValue={dist.written}
+                            onChange={(value) =>
+                              updateSubjectMark(
+                                subject._id,
+                                "obtainedWritten",
+                                value,
+                              )
+                            }
+                          />
+                        )}
+                        {dist.mcq > 0 && (
+                          <SubjectMarksInput
+                            label="MCQ"
+                            value={mark?.obtainedMcq || 0}
+                            maxValue={dist.mcq}
+                            onChange={(value) =>
+                              updateSubjectMark(
+                                subject._id,
+                                "obtainedMcq",
+                                value,
+                              )
+                            }
+                          />
+                        )}
+                        {dist.practical > 0 && (
+                          <SubjectMarksInput
+                            label="ব্যবহারিক"
+                            value={mark?.obtainedPractical || 0}
+                            maxValue={dist.practical}
+                            onChange={(value) =>
+                              updateSubjectMark(
+                                subject._id,
+                                "obtainedPractical",
+                                value,
+                              )
+                            }
+                          />
+                        )}
+
+                        {/* Live Grade Preview */}
+                        <div className={styles.subjectGrade}>
+                          <span className={styles.gradeBadge}>{grade}</span>
+                          <span className={styles.gpaBadge}>
+                            জিপিএ: {gpa.toFixed(1)}
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                    <div className={styles.summaryItem}>
-                      <label>মোট প্রাপ্ত নম্বর</label>
-                      <span>{summary.totalObtained}</span>
-                    </div>
-                    <div className={styles.summaryItem}>
-                      <label>মোট পূর্ণমান</label>
-                      <span>{summary.totalMax}</span>
-                    </div>
-                    <div className={styles.summaryItem}>
-                      <label>শতকরা হার</label>
-                      <span>{summary.percentage}%</span>
-                    </div>
-                    <div className={styles.summaryItem}>
-                      <label>গড় জিপিএ</label>
-                      <span>{summary.averageGPA?.toFixed(2) || "0.00"}</span>
-                    </div>
-                    <div className={styles.summaryItem}>
-                      <label>চূড়ান্ত গ্রেড</label>
-                      <span className={styles.finalGrade}>
-                        {summary.finalGrade || "F"}
-                      </span>
-                    </div>
-                    <div className={styles.summaryItem}>
-                      <label>ফলাফল</label>
-                      <span
-                        className={
-                          summary.isPassed ? styles.passed : styles.failed
-                        }
-                      >
-                        {summary.isPassed ? "পাস" : "ফেল"}
-                      </span>
-                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Summary Card */}
+            {selectedExam && (
+              <div className={styles.summaryCard}>
+                <h3 className={styles.sectionTitle}>ফলাফলের সারসংক্ষেপ</h3>
+                <div className={styles.summaryGrid}>
+                  <div className={styles.summaryItem}>
+                    <label>মোট বিষয়</label>
+                    <span>{classSubjects.length} টি</span>
                   </div>
-
-                  <div className={styles.formActions}>
-                    <button
-                      className={styles.submitBtn}
-                      disabled={isSubmitting}
-                      onClick={handleSubmit}
+                  <div className={styles.summaryItem}>
+                    <label>মোট প্রাপ্ত নম্বর</label>
+                    <span>{summary.totalObtained}</span>
+                  </div>
+                  <div className={styles.summaryItem}>
+                    <label>মোট পূর্ণমান</label>
+                    <span>{summary.totalMax}</span>
+                  </div>
+                  <div className={styles.summaryItem}>
+                    <label>শতকরা হার</label>
+                    <span>{summary.percentage}%</span>
+                  </div>
+                  <div className={styles.summaryItem}>
+                    <label>গড় জিপিএ</label>
+                    <span>{summary.averageGPA?.toFixed(2) || "0.00"}</span>
+                  </div>
+                  <div className={styles.summaryItem}>
+                    <label>চূড়ান্ত গ্রেড</label>
+                    <span className={styles.finalGrade}>
+                      {summary.finalGrade || "F"}
+                    </span>
+                  </div>
+                  <div className={styles.summaryItem}>
+                    <label>ফলাফল</label>
+                    <span
+                      className={
+                        summary.isPassed ? styles.passed : styles.failed
+                      }
                     >
-                      <FaSave />{" "}
-                      {isSubmitting ? "সংরক্ষণ হচ্ছে..." : "সংরক্ষণ করুন"}
-                    </button>
+                      {summary.isPassed ? "পাস" : "ফেল"}
+                    </span>
                   </div>
                 </div>
-              </>
+
+                <div className={styles.formActions}>
+                  <button
+                    className={styles.submitBtn}
+                    disabled={isSubmitting}
+                    onClick={handleSubmit}
+                  >
+                    <FaSave />{" "}
+                    {isSubmitting ? "সংরক্ষণ হচ্ছে..." : "সংরক্ষণ করুন"}
+                  </button>
+                </div>
+              </div>
             )}
           </div>
         )}
