@@ -29,6 +29,7 @@ const CreateResult: React.FC = () => {
   const [searchClass, setSearchClass] = useState("");
   const [searchRoll, setSearchRoll] = useState("");
   const [searchStudentId, setSearchStudentId] = useState("");
+  const [searchGroup, setSearchGroup] = useState("");
   const [isSearching, setIsSearching] = useState(false);
 
   // Found data
@@ -131,6 +132,18 @@ const CreateResult: React.FC = () => {
         return Swal.fire("সতর্কতা!", "দয়া করে ক্লাস নির্বাচন করুন", "warning");
       if (!searchRoll)
         return Swal.fire("সতর্কতা!", "দয়া করে রোল নম্বর দিন", "warning");
+
+      // ✅ ক্লাস ৯ বা ১০ হলে গ্রুপ বাধ্যতামূলক
+      if (
+        (searchClass === "class-9" || searchClass === "class-10") &&
+        !searchGroup
+      ) {
+        return Swal.fire(
+          "সতর্কতা!",
+          "৯ম ও ১০ম শ্রেণির জন্য গ্রুপ নির্বাচন করুন",
+          "warning",
+        );
+      }
     } else {
       if (!searchStudentId)
         return Swal.fire("সতর্কতা!", "দয়া করে শিক্ষার্থী আইডি দিন", "warning");
@@ -162,6 +175,7 @@ const CreateResult: React.FC = () => {
             className,
             classRoll: searchRoll,
             academicYear: new Date().getFullYear().toString(),
+            group: searchGroup || undefined,
           },
         });
       } else {
@@ -172,9 +186,22 @@ const CreateResult: React.FC = () => {
 
       setFoundStudent(response.data.data);
 
+      // ✅ স্টুডেন্টের section বের করা
+      const isPrimaryClass = [
+        "Play",
+        "Nursery",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+      ].includes(response.data.data.className);
+      const studentSection = isPrimaryClass ? "primary" : "higher";
+
+      // ✅ section পাস করে এক্সাম আনা
       const examsResponse = await axiosSecure.get("/api/exams/class", {
         params: {
-          className: response.data.data.className,
+          section: studentSection, // 👈 section পাঠানো হলো
           academicYear: new Date().getFullYear().toString(),
         },
       });
@@ -464,7 +491,7 @@ const CreateResult: React.FC = () => {
     };
 
     // ✅ প্রাইমারি হলে বিহেভিওরাল ডাটা যোগ করুন
-    if (foundStudent.section === "primary") {
+    if (isPrimaryClass) {
       submitData.attendance = {
         present: attendanceDays.present,
         total: attendanceDays.total,
@@ -571,12 +598,15 @@ const CreateResult: React.FC = () => {
         </div>
 
         {/* Step 1: Search Student */}
+
         {activeTab === "search" && (
           <div className={styles.searchSection}>
             <div className={styles.searchCard}>
               <h3 className={styles.sectionTitle}>
                 <FaSearch /> শিক্ষার্থী খুঁজুন
               </h3>
+
+              {/* Search Type Toggle */}
               <div className={styles.searchTypeToggle}>
                 <button
                   className={`${styles.toggleBtn} ${searchType === "roll" ? styles.active : ""}`}
@@ -592,6 +622,7 @@ const CreateResult: React.FC = () => {
                 </button>
               </div>
 
+              {/* Search Form */}
               {searchType === "roll" ? (
                 <div className={styles.searchForm}>
                   <div className={styles.formGroup}>
@@ -599,7 +630,10 @@ const CreateResult: React.FC = () => {
                     <select
                       className={styles.selectInput}
                       value={searchClass}
-                      onChange={(e) => setSearchClass(e.target.value)}
+                      onChange={(e) => {
+                        setSearchClass(e.target.value);
+                        setSearchGroup(""); // ✅ ক্লাস চেঞ্জ হলে গ্রুপ রিসেট
+                      }}
                     >
                       <option value="">-- ক্লাস নির্বাচন করুন --</option>
                       <option value="play">Play</option>
@@ -616,6 +650,27 @@ const CreateResult: React.FC = () => {
                       <option value="class-10">Class 10</option>
                     </select>
                   </div>
+
+                  {/* ✅ ক্লাস ৯ বা ১০ হলে গ্রুপ ড্রপডাউন দেখাবে */}
+                  {(searchClass === "class-9" ||
+                    searchClass === "class-10") && (
+                    <div className={styles.formGroup}>
+                      <label>গ্রুপ নির্বাচন করুন</label>
+                      <select
+                        className={styles.selectInput}
+                        value={searchGroup}
+                        onChange={(e) => setSearchGroup(e.target.value)}
+                      >
+                        <option value="">-- গ্রুপ নির্বাচন করুন --</option>
+                        <option value="Science">বিজ্ঞান (Science)</option>
+                        <option value="Commerce">
+                          ব্যবসায় শিক্ষা (Commerce)
+                        </option>
+                        <option value="Arts">মানবিক (Arts)</option>
+                      </select>
+                    </div>
+                  )}
+
                   <div className={styles.formGroup}>
                     <label>রোল নম্বর</label>
                     <input
@@ -629,7 +684,14 @@ const CreateResult: React.FC = () => {
                   <button
                     className={styles.searchBtn}
                     onClick={handleSearch}
-                    disabled={!searchClass || !searchRoll || isSearching}
+                    disabled={
+                      !searchClass ||
+                      !searchRoll ||
+                      isSearching ||
+                      ((searchClass === "class-9" ||
+                        searchClass === "class-10") &&
+                        !searchGroup)
+                    }
                   >
                     {isSearching ? (
                       "অনুসন্ধান হচ্ছে..."
@@ -641,6 +703,7 @@ const CreateResult: React.FC = () => {
                   </button>
                 </div>
               ) : (
+                // ID দিয়ে সার্চ আগের মতোই থাকবে
                 <div className={styles.searchForm}>
                   <div className={styles.formGroup}>
                     <label>শিক্ষার্থীর আইডি</label>

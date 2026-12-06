@@ -20,6 +20,16 @@ import type {
   AggregateResult,
 } from "../../../types/ClassBasedResult";
 import { getClassPrintHTML } from "./../../../components/DashboardComponents/ClassResultPDF";
+
+const PRIMARY_CLASSES = new Set(["Play", "Nursery", "1", "2", "3", "4", "5"]);
+const HIGHER_CLASSES = new Set(["6", "7", "8", "9", "10"]);
+
+const getSectionByClass = (className: string): "primary" | "higher" | "" => {
+  if (PRIMARY_CLASSES.has(className)) return "primary";
+  if (HIGHER_CLASSES.has(className)) return "higher";
+  return "";
+};
+
 const ClassBasedResults: React.FC = () => {
   const axiosSecure = useAxiosSecure();
   const queryClient = useQueryClient();
@@ -54,38 +64,62 @@ const ClassBasedResults: React.FC = () => {
   // When sending filter, use dbValue
   const handleFilterChange = (key: keyof ResultFilters, value: string) => {
     if (key === "className") {
-      const selectedClass = classes.find((c) => c.id === value);
+      const selectedClass = classes.find(
+        (c) => c.id === value || c.dbValue === value,
+      );
       setFilters((prev) => ({
         ...prev,
-        className: selectedClass?.dbValue || "",
+        className: selectedClass?.dbValue || value,
+        examId: "", // ক্লাস বদলালে আগের examId রিসেট
+      }));
+    } else if (key === "academicYear") {
+      setFilters((prev) => ({
+        ...prev,
+        academicYear: value,
+        examId: "", // শিক্ষাবর্ষ বদলালে আগের examId রিসেট
       }));
     } else {
       setFilters((prev) => ({ ...prev, [key]: value }));
     }
 
-    // ✅ Reset to regular view when filters change
     if (viewMode === "aggregate") {
       setViewMode("regular");
       setAggregateResults([]);
     }
   };
+
   // Available academic years (last 5 years including current)
-  const academicYears = ["2026", "2025", "2024", "2023", "2022"];
+  const academicYears = ["2028", "2027", "2026", "2025", "2024", "2023"];
 
   // Available exams (fetched based on class)
   const { data: exams = [] } = useQuery({
-    queryKey: ["exams", filters.className],
+    queryKey: ["exams", filters.className, filters.academicYear],
     queryFn: async () => {
-      if (!filters.className) return [];
+      if (!filters.className || !filters.academicYear) return [];
+      const targetSection = getSectionByClass(filters.className);
+
       const { data } = await axiosSecure.get("/api/exams/class", {
         params: {
           className: filters.className,
           academicYear: filters.academicYear,
+          section: targetSection || undefined,
         },
       });
-      return data.data || [];
+
+      const examList = Array.isArray(data?.data) ? data.data : [];
+
+      // ক্লায়েন্ট সাইডেও নিশ্চিত করা: Play–5 হলে primary/semester, 6–10 হলে higher/yearly
+      return examList.filter((exam: any) => {
+        if (targetSection === "primary") {
+          return exam.section === "primary" || exam.examType === "semester";
+        }
+        if (targetSection === "higher") {
+          return exam.section === "higher" || exam.examType === "yearly";
+        }
+        return true;
+      });
     },
-    enabled: !!filters.className,
+    enabled: !!filters.className && !!filters.academicYear,
   });
 
   // Fetch results based on filters
@@ -96,6 +130,7 @@ const ClassBasedResults: React.FC = () => {
   } = useQuery({
     queryKey: ["results", filters],
     queryFn: async () => {
+      if (!filters.className || !filters.academicYear) return [];
       const { data } = await axiosSecure.get("/api/result/filter", {
         params: {
           className: filters.className,
@@ -104,7 +139,7 @@ const ClassBasedResults: React.FC = () => {
           status: filters.status || undefined,
         },
       });
-      return data.data || [];
+      return Array.isArray(data?.data) ? data.data : [];
     },
     enabled: !!filters.className && !!filters.academicYear,
   });
@@ -149,34 +184,163 @@ const ClassBasedResults: React.FC = () => {
 
   // -------------------print single stu result functions-------------------------
   const getPrintHTML = (result: any) => {
-    // Calculate behavioral marks as integers
-    const attendanceMark = Math.round(result.behavioralData.attendance.marks);
-    const meetingMark = Math.round(result.behavioralData.meetings.marks);
-    const feeMark = Math.round(result.behavioralData.fees.marks);
-    const disciplineMark = Math.round(result.behavioralData.discipline.marks);
+    const hasBehavioral =
+      Boolean(result.behavioralData) &&
+      (result.behavioralData?.attendance ||
+        result.behavioralData?.meetings ||
+        result.behavioralData?.fees ||
+        result.behavioralData?.discipline);
+
+    const attendanceMark = hasBehavioral
+      ? Math.round(Number(result.behavioralData?.attendance?.marks ?? 0))
+      : 0;
+    const meetingMark = hasBehavioral
+      ? Math.round(Number(result.behavioralData?.meetings?.marks ?? 0))
+      : 0;
+    const feeMark = hasBehavioral
+      ? Math.round(Number(result.behavioralData?.fees?.marks ?? 0))
+      : 0;
+    const disciplineMark = hasBehavioral
+      ? Math.round(Number(result.behavioralData?.discipline?.marks ?? 0))
+      : 0;
     const totalBehavioral =
-      attendanceMark + meetingMark + feeMark + disciplineMark;
+      hasBehavioral && result.behavioralData?.totalBehavioralMarks !== undefined
+        ? Math.round(Number(result.behavioralData.totalBehavioralMarks))
+        : attendanceMark + meetingMark + feeMark + disciplineMark;
+
+    // Higher result if it has mcqMarks or practicalMarks or lacks behavioralData
+    const isHigherResult =
+      !hasBehavioral &&
+      (result.subjectResults || []).some(
+        (sub: any) =>
+          Number(sub.mcqMarks ?? 0) > 0 ||
+          Number(sub.practicalMarks ?? 0) > 0 ||
+          sub.writtenMarks !== undefined,
+      );
+
+    const subjectRowsHTML = (result.subjectResults || [])
+      .map((subject: any, idx: number) => {
+        const subjectLabel = subject.nameBn || subject.name || "";
+
+        if (isHigherResult) {
+          const writtenMax = Number(
+            subject.writtenMarks ??
+              subject.academicMarks ??
+              subject.totalMarks ??
+              0,
+          );
+          const writtenObtained = Number(
+            subject.obtainedWritten ?? subject.obtainedAcademic ?? 0,
+          );
+          const mcqMax = Number(subject.mcqMarks ?? 0);
+          const mcqObtained = Number(subject.obtainedMcq ?? 0);
+          const practicalMax = Number(subject.practicalMarks ?? 0);
+          const practicalObtained = Number(subject.obtainedPractical ?? 0);
+          const obtainedTotal =
+            subject.obtainedTotal ??
+            writtenObtained + mcqObtained + practicalObtained;
+
+          return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td style="text-align: left; font-weight: bold;">${subjectLabel}</td>
+            <td>${writtenObtained}/${writtenMax}</td>
+            <td>${mcqObtained}/${mcqMax}</td>
+            <td>${practicalObtained}/${practicalMax}</td>
+            <td>${obtainedTotal}</td>
+            <td style="font-weight: bold;">${subject.grade ?? "-"}</td>
+            <td>${subject.gpa ?? "-"}</td>
+          </tr>
+        `;
+        }
+
+        // Primary setup (unchanged)
+        const writtenMax =
+          subject.writtenMarks !== undefined
+            ? Number(subject.writtenMarks)
+            : subject.academicMarks !== undefined
+              ? Number(subject.academicMarks)
+              : Number(subject.totalMarks ?? 0);
+        const writtenObtained = Number(subject.obtainedAcademic ?? 0);
+
+        return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td style="text-align: left; font-weight: bold;">${subjectLabel}</td>
+          <td>${writtenObtained}/${writtenMax}</td>
+          <td>${subject.obtainedTotal ?? 0}</td>
+          <td>${subject.totalMarks ?? 0}</td>
+          <td style="font-weight: bold;">${subject.grade ?? "-"}</td>
+          <td>${subject.gpa ?? "-"}</td>
+        </tr>
+      `;
+      })
+      .join("");
+
+    const subjectsHeaderHTML = isHigherResult
+      ? `
+      <tr>
+        <th>#</th>
+        <th>বিষয়</th>
+        <th>লিখিত</th>
+        <th>MCQ</th>
+        <th>ব্যবহারিক</th>
+        <th>মোট প্রাপ্ত</th>
+        <th>গ্রেড</th>
+        <th>জিপিএ</th>
+      </tr>
+    `
+      : `
+      <tr>
+        <th>#</th>
+        <th>বিষয়</th>
+        <th>লিখিত</th>
+        <th>মোট প্রাপ্ত</th>
+        <th>মোট</th>
+        <th>গ্রেড</th>
+        <th>জিপিএ</th>
+      </tr>
+    `;
+
+    const subjectsFooterHTML = isHigherResult
+      ? `
+      <tr style="background: #e0e0e0; font-weight: bold;">
+        <td colspan="5">সর্বমোট</td>
+        <td>${result.summary?.totalObtainedMarks ?? 0}</td>
+        <td>${result.summary?.finalGrade ?? ""}</td>
+        <td>${result.summary?.averageGPA ?? ""}</td>
+      </tr>
+    `
+      : `
+      <tr style="background: #e0e0e0; font-weight: bold;">
+        <td colspan="3">সর্বমোট</td>
+        <td>${result.summary?.totalObtainedMarks ?? 0}</td>
+        <td>${result.summary?.totalMaxMarks ?? 0}</td>
+        <td>${result.summary?.finalGrade ?? ""}</td>
+        <td>${result.summary?.averageGPA ?? ""}</td>
+      </tr>
+    `;
 
     return `
     <!DOCTYPE html>
     <html>
     <head>
       <meta charset="UTF-8">
-      <title>${result.studentSnapshot.studentName} - ফলাফল</title>
+      <title>${result.studentSnapshot?.studentName || ""} - ফলাফল</title>
       <style>
         * {
           margin: 0;
           padding: 0;
           box-sizing: border-box;
         }
-        
+
         body {
           font-family: 'Nikosh', 'Siyam Rupali', 'Bangla', 'Noto Sans Bengali', Arial, sans-serif;
           background: white;
           font-size: 14px;
           position: relative;
         }
-        
+
         /* Watermark Logo */
         .watermark {
           position: fixed;
@@ -188,7 +352,7 @@ const ClassBasedResults: React.FC = () => {
           pointer-events: none;
           width: 400px; /* Adjust size as needed */
         }
-        
+
         .print-container {
           max-width: 100%;
           margin: 0 auto;
@@ -201,7 +365,7 @@ const ClassBasedResults: React.FC = () => {
           flex-direction: column;
           justify-content: space-between;
         }
-        
+
         /* School Header with Logo */
         .school-header {
           display: flex;
@@ -222,27 +386,26 @@ const ClassBasedResults: React.FC = () => {
         .header-text-content {
           text-align: center;
         }
-        
+
         .school-name {
           font-size: 22px;
           font-weight: bold;
           color: #000;
         }
-        
+
         .school-address {
           font-size: 12px;
           color: #333;
           margin-top: 4px;
         }
-        
+
         .exam-info {
           font-size: 14px;
           font-weight: bold;
           margin-top: 8px;
           color: #000;
         }
-        
-        /* ... existing section, grid, and table styles ... */
+
         .section { margin-bottom: 20px; }
         .section-title {
           font-size: 16px;
@@ -295,34 +458,37 @@ const ClassBasedResults: React.FC = () => {
             <div class="header-text-content">
               <div class="school-name">শাহ নেয়ামত (রহ:) কেজি এন্ড হাই স্কুল</div>
               <div class="school-address">১নং বোর্ড বাজার, চরলক্ষ্যা, কর্ণফুলী, চট্টগ্রাম</div>
-              <div class="exam-info">${result.examSnapshot.name} পরীক্ষার ফলাফল : ${result.academicYear}</div>
+              <div class="exam-info">${result.examSnapshot?.name || ""} পরীক্ষার ফলাফল : ${result.academicYear || ""}</div>
             </div>
           </div>
 
           <div class="section">
             <div class="section-title">শিক্ষার্থীর তথ্য</div>
             <div class="info-grid">
-              <div class="info-item"><span class="info-label">নাম:</span><span class="info-value">${result.studentSnapshot.studentName}</span></div>
-              <div class="info-item"><span class="info-label">শ্রেণি:</span><span class="info-value">${result.studentSnapshot.className}</span></div>
-              <div class="info-item"><span class="info-label">রোল:</span><span class="info-value">${result.studentSnapshot.classRoll}</span></div>
-              <div class="info-item"><span class="info-label">আইডি:</span><span class="info-value">${result.studentSnapshot.studentId}</span></div>
+              <div class="info-item"><span class="info-label">নাম:</span><span class="info-value">${result.studentSnapshot?.studentName || ""}</span></div>
+              <div class="info-item"><span class="info-label">শ্রেণি:</span><span class="info-value">${result.studentSnapshot?.className || result.className || ""}</span></div>
+              <div class="info-item"><span class="info-label">রোল:</span><span class="info-value">${result.studentSnapshot?.classRoll || ""}</span></div>
+              <div class="info-item"><span class="info-label">আইডি:</span><span class="info-value">${result.studentSnapshot?.studentId || ""}</span></div>
             </div>
           </div>
 
+          ${
+            hasBehavioral
+              ? `
           <div class="section">
             <div class="section-title">আচরণগত মূল্যায়ন (সর্বোচ্চ 20 মার্ক)</div>
             <table class="behavioral-table">
               <tr>
                 <td class="behavioral-label">📅 উপস্থিতি</td>
-                <td class="behavioral-detail">${result.behavioralData.attendance.present}/${result.behavioralData.attendance.total} দিন</td>
+                <td class="behavioral-detail">${result.behavioralData?.attendance?.present ?? 0}/${result.behavioralData?.attendance?.total ?? 0} দিন</td>
                 <td class="behavioral-value">${attendanceMark}/5</td>
                 <td class="behavioral-label">👪 অভিভাবক সভা</td>
-                <td class="behavioral-detail">${result.behavioralData.meetings.attended}/${result.behavioralData.meetings.total} টি</td>
+                <td class="behavioral-detail">${result.behavioralData?.meetings?.attended ?? 0}/${result.behavioralData?.meetings?.total ?? 0} টি</td>
                 <td class="behavioral-value">${meetingMark}/5</td>
               </tr>
               <tr>
                 <td class="behavioral-label">💰 ফি প্রদান</td>
-                <td class="behavioral-detail">${result.behavioralData.fees.paid}/${result.behavioralData.fees.total} মাস</td>
+                <td class="behavioral-detail">${result.behavioralData?.fees?.paid ?? 0}/${result.behavioralData?.fees?.total ?? 0} মাস</td>
                 <td class="behavioral-value">${feeMark}/5</td>
                 <td class="behavioral-label">🎯 শৃঙ্খলা</td>
                 <td class="behavioral-detail">-</td>
@@ -334,49 +500,21 @@ const ClassBasedResults: React.FC = () => {
               </tr>
             </table>
           </div>
+          `
+              : ""
+          }
 
           <div class="section">
             <div class="section-title">বিষয়ভিত্তিক ফলাফল</div>
             <table class="subjects-table">
               <thead>
-                <tr>
-                  <th>#</th>
-                  <th>বিষয়</th>
-                  <th>লিখিত</th>
-                  <th>মোট প্রাপ্ত</th>
-                  <th>মোট</th>
-                  <th>গ্রেড</th>
-                  <th>জিপিএ</th>
-                </tr>
+                ${subjectsHeaderHTML}
               </thead>
               <tbody>
-                ${result.subjectResults
-                  .map((subject: any, idx: number) => {
-                    const writtenMax =
-                      subject.academicMarks || subject.totalMarks;
-                    const writtenObtained = subject.obtainedAcademic || 0;
-                    return `
-                    <tr>
-                      <td>${idx + 1}</td>
-                      <td style="text-align: left; font-weight: bold;">${subject.nameBn}</td>
-                      <td>${writtenObtained}/${writtenMax}</td>
-                      <td>${subject.obtainedTotal}</td>
-                      <td>${subject.totalMarks}</td>
-                      <td style="font-weight: bold;">${subject.grade}</td>
-                      <td>${subject.gpa}</td>
-                    </tr>
-                  `;
-                  })
-                  .join("")}
+                ${subjectRowsHTML}
               </tbody>
               <tfoot>
-                <tr style="background: #e0e0e0; font-weight: bold;">
-                  <td colspan="3">সর্বমোট</td>
-                  <td>${result.summary.totalObtainedMarks}</td>
-                  <td>${result.summary.totalMaxMarks}</td>
-                  <td>${result.summary.finalGrade}</td>
-                  <td>${result.summary.averageGPA}</td>
-                </tr>
+                ${subjectsFooterHTML}
               </tfoot>
             </table>
           </div>
@@ -385,22 +523,22 @@ const ClassBasedResults: React.FC = () => {
             <div class="summary-grid">
               <div class="summary-item">
                 <span class="summary-label">মোট প্রাপ্ত :</span>
-                <span class="summary-value">${result.summary.totalObtainedMarks}/${result.summary.totalMaxMarks}</span>
+                <span class="summary-value">${result.summary?.totalObtainedMarks ?? 0}/${result.summary?.totalMaxMarks ?? 0}</span>
               </div>
               <div class="summary-item">
                 <span class="summary-label">শতকরা হার :</span>
-                <span class="summary-value">${result.summary.overallPercentage}%</span>
+                <span class="summary-value">${result.summary?.overallPercentage ?? 0}%</span>
               </div>
               <div class="summary-item">
                 <span class="summary-label">চূড়ান্ত গ্রেড :</span>
-                <span class="summary-value">${result.summary.finalGrade}</span>
+                <span class="summary-value">${result.summary?.finalGrade ?? ""}</span>
               </div>
               <div class="summary-item">
                 <span class="summary-label">গড় জিপিএ :</span>
-                <span class="summary-value">${result.summary.averageGPA}</span>
+                <span class="summary-value">${result.summary?.averageGPA ?? ""}</span>
               </div>
             </div>
-            <div class="result-status">ফলাফল: ${result.summary.isPassed ? "পাস" : "ফেল"}</div>
+            <div class="result-status">ফলাফল: ${result.summary?.isPassed ? "পাস" : "ফেল"}</div>
           </div>
         </div>
 
@@ -520,6 +658,293 @@ const ClassBasedResults: React.FC = () => {
     }
   };
 
+  // ✅ Aggregate Result Print Function (A4 Layout)
+  const handlePrintAggregate = (agg: any) => {
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      Swal.fire("ত্রুটি!", "পপ-আপ ব্লকার বন্ধ করুন।", "error");
+      return;
+    }
+
+    const isPrimary = ["Play", "Nursery", "1", "2", "3", "4", "5"].includes(
+      agg.studentSnapshot.className,
+    );
+
+    // ১. বিহেভিওরাল টেবিল HTML (শুধুমাত্র প্রাইমারির জন্য)
+    let behavioralTableHtml = "";
+    if (isPrimary && agg.behavioralTableData) {
+      const behavioralRows = agg.behavioralTableData
+        .map(
+          (b: any) => `
+        <tr>
+          <td>${b.semesterName}</td>
+          <td>${b.attendance}</td>
+          <td>${b.meetings}</td>
+          <td>${b.fees}</td>
+          <td>${b.discipline}</td>
+          <td style="font-weight: bold;">${b.total}</td>
+        </tr>
+      `,
+        )
+        .join("");
+
+      behavioralTableHtml = `
+        <div class="section-title">আচরণগত মূল্যায়ন (৪ সেমিস্টার)</div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>সেমিস্টার</th>
+              <th>উপস্থিতি (5)</th>
+              <th>অভিভাবক সভা (5)</th>
+              <th>ফি প্রদান (5)</th>
+              <th>শৃঙ্খলা (5)</th>
+              <th>মোট (20)</th>
+            </tr>
+          </thead>
+          <tbody>${behavioralRows}</tbody>
+        </table>
+      `;
+    }
+
+    // ২. সাবজেক্ট টেবিল HTML
+    const subjectRows = agg.subjectResults
+      .map((sub: any) => {
+        // ৪ সেমিস্টারের নম্বরগুলো (যদি কোনো সেমিস্টার বাদ থাকে তবে ০ বা ফাঁকা দেখাবে)
+        const sem1 = sub.semesterMarks[0] !== null ? sub.semesterMarks[0] : "-";
+        const sem2 = sub.semesterMarks[1] !== null ? sub.semesterMarks[1] : "-";
+        const sem3 = sub.semesterMarks[2] !== null ? sub.semesterMarks[2] : "-";
+        const sem4 = sub.semesterMarks[3] !== null ? sub.semesterMarks[3] : "-";
+
+        return `
+        <tr>
+          <td style="text-align: left;">${sub.nameBn} (${sub.totalMarks})</td>
+          
+          <td>${sem1}</td>
+          <td>${sem2}</td>
+          <td>${sem3}</td>
+          <td>${sem4}</td>
+          <td style="font-weight: bold;">${sub.averageMarks}</td>
+          <td style="font-weight: bold;">${sub.grade}</td>
+          <td>${sub.gpa}</td>
+        </tr>
+      `;
+      })
+      .join("");
+
+    // ৩. সম্পূর্ণ HTML লেআউট
+    const html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>Final Result - ${agg.studentSnapshot.studentName}</title>
+        <style>
+          @page { size: A4 portrait; margin: 10mm; }
+          * { margin: 0; padding: 0; box-sizing: border-box; }
+          body { 
+            font-family: 'Nikosh', 'Siyam Rupali', Arial, sans-serif; 
+            background: white; 
+            color: #000;
+            position: relative;
+            font-size: 12px;
+          }
+
+          /* Watermark */
+          .watermark {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.1;
+            z-index: -1;
+            width: 400px;
+          }
+
+          /* Header */
+          .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            border-bottom: 2px solid #166534;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+          }
+          .header-logo { height: 60px; }
+          .header-text { text-align: center; }
+          .header-text h1 { font-size: 20px; font-weight: bold; color: #166534; }
+          .header-text p { font-size: 12px; color: #555; margin-top: 2px; }
+          
+          /* Title Badge */
+          .title-badge {
+            background: #166534;
+            color: white;
+            text-align: center;
+            padding: 4px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            width: fit-content;
+            margin: 0 auto 15px auto;
+          }
+
+          /* Student Info Grid */
+          .info-grid {
+            display: flex;
+            justify-content: space-between;
+            background: #f0fdf4;
+            padding: 10px 15px;
+            border: 1px solid #166534;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 13px;
+          }
+          .info-item { display: flex; flex-direction: column; gap: 2px; }
+          .info-label { font-weight: bold; color: #166534; font-size: 11px; }
+          .info-value { font-weight: bold; font-size: 14px; }
+
+          /* Section Title */
+          .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #166534;
+            margin: 15px 0 8px 0;
+            border-left: 4px solid #166534;
+            padding-left: 8px;
+          }
+
+          /* Tables */
+          .data-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+          .data-table th, .data-table td {
+            border: 1px solid #000;
+            padding: 6px 4px;
+            text-align: center;
+            font-size: 12px;
+          }
+          .data-table th { background-color: #e0e0e0; font-weight: bold; }
+
+          /* Summary Box */
+          .summary-box {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background: #f9f9f9;
+            border: 2px solid #166534;
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 15px;
+            text-align: center;
+          }
+          .summary-item { display: flex; flex-direction: column; gap: 4px; }
+          .summary-label { font-size: 11px; color: #555; font-weight: bold; }
+          .summary-value { font-size: 16px; font-weight: bold; color: #166534; }
+
+          /* Signatures */
+          .signatures {
+            position: absolute;
+            bottom: -100px; /* নিচ থেকে দূরত্ব */
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 40px; 
+          }
+          .sig-box { text-align: center; width: 150px; }
+          .sig-line { border-top: 1px solid #000; margin-bottom: 5px; }
+          .sig-text { font-size: 12px; font-weight: bold; }
+        </style>
+      </head>
+      <body>
+        <img src="/logob.png" class="watermark" alt="Watermark" />
+
+        <!-- Header -->
+        <div class="header">
+          <img src="/logob.png" class="header-logo" alt="Logo" />
+          <div class="header-text">
+            <h1>Shah Neyamat (RH:) KG & High School</h1>
+            <p>Karnaphuli, Chattogram || ESTD: 2004</p>
+            <p style="font-weight: bold; color: #000; margin-top: 4px;">চূড়ান্ত মূল্যায়ন ফলাফল : ${filters.academicYear}</p>
+          </div>
+        </div>
+
+        
+
+        <!-- Student Info -->
+        <div class="info-grid">
+          <div class="info-item"><span class="info-label">শিক্ষার্থীর নাম</span><span class="info-value">${agg.studentSnapshot.studentName}</span></div>
+          <div class="info-item"><span class="info-label">শ্রেণি</span><span class="info-value">${agg.studentSnapshot.className}</span></div>
+          <div class="info-item"><span class="info-label">রোল</span><span class="info-value">${agg.studentSnapshot.classRoll}</span></div>
+          <div class="info-item"><span class="info-label">শিক্ষার্থী আইডি</span><span class="info-value">${agg.studentSnapshot.studentId}</span></div>
+        </div>
+
+        <!-- Behavioral Table (Only Primary) -->
+        ${behavioralTableHtml}
+
+        <!-- Subject Result Table -->
+        <div class="section-title">বিষয়ভিত্তিক ফলাফল (৪ সেমিস্টারের গড়)</div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="text-align: left;">বিষয়ের নাম(মোট নম্বর)</th>
+              <th>১ম সেমিস্টার</th>
+              <th>২য় সেমিস্টার</th>
+              <th>৩য় সেমিস্টার</th>
+              <th>৪র্থ সেমিস্টার</th>
+              <th>গড় নম্বর</th>
+              <th>গ্রেড</th>
+              <th>জিপিএ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${subjectRows}
+          </tbody>
+        </table>
+
+        <!-- Summary -->
+        <div class="summary-box">
+          <div class="summary-item">
+            <span class="summary-label">মোট প্রাপ্ত (গড়)</span>
+            <span class="summary-value">${agg.summary.totalObtained} / ${agg.summary.totalMax}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">শতকরা হার</span>
+            <span class="summary-value">${agg.summary.overallPercentage}%</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">গড় জিপিএ</span>
+            <span class="summary-value">${agg.summary.averageGPA}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">চূড়ান্ত গ্রেড</span>
+            <span class="summary-value">${agg.summary.finalGrade}</span>
+          </div>
+        </div>
+
+        <!-- Signatures -->
+        <div class="signatures">
+          <div class="sig-box">
+            <div class="sig-line"></div>
+            <div class="sig-text">শ্রেণি শিক্ষক</div>
+          </div>
+          <div class="sig-box">
+            <div class="sig-line"></div>
+            <div class="sig-text">অভিভাবক</div>
+          </div>
+          <div class="sig-box">
+            <div class="sig-line"></div>
+            <div class="sig-text">প্রধান শিক্ষক</div>
+          </div>
+        </div>
+      </body>
+      </html>
+    `;
+
+    printWindow.document.write(html);
+    printWindow.document.close();
+    printWindow.onload = () => {
+      printWindow.print();
+    };
+  };
+
   // ✅ Switch back to regular view
   const handleShowRegular = () => {
     setViewMode("regular");
@@ -618,6 +1043,7 @@ const ClassBasedResults: React.FC = () => {
             </div>
 
             {/* Action Buttons */}
+
             <div className={styles.filterActions}>
               <button
                 className={styles.searchBtn}
@@ -627,19 +1053,23 @@ const ClassBasedResults: React.FC = () => {
                 <FaSearch /> ফলাফল দেখুন
               </button>
 
-              {/* ✅ NEW: Final Evaluation Button */}
-              <button
-                className={styles.aggregateBtn}
-                onClick={handleShowAggregate}
-                disabled={
-                  !filters.className ||
-                  !filters.academicYear ||
-                  isAggregateLoading
-                }
-              >
-                <FaGraduationCap />
-                {isAggregateLoading ? "লোড হচ্ছে..." : "চূড়ান্ত মূল্যায়ন"}
-              </button>
+              {/* ✅ NEW: Final Evaluation Button (Only for Primary Classes) */}
+              {["Play", "Nursery", "1", "2", "3", "4", "5"].includes(
+                filters.className,
+              ) && (
+                <button
+                  className={styles.aggregateBtn}
+                  onClick={handleShowAggregate}
+                  disabled={
+                    !filters.className ||
+                    !filters.academicYear ||
+                    isAggregateLoading
+                  }
+                >
+                  <FaGraduationCap />
+                  {isAggregateLoading ? "লোড হচ্ছে..." : "চূড়ান্ত মূল্যায়ন"}
+                </button>
+              )}
 
               {((viewMode === "regular" && results.length > 0) ||
                 (viewMode === "aggregate" && aggregateResults.length > 0)) && (
@@ -689,12 +1119,12 @@ const ClassBasedResults: React.FC = () => {
                             <th>#</th>
                             <th>শিক্ষার্থীর নাম</th>
                             <th>রোল</th>
-                            <th>সেমিস্টার</th>
                             <th>মোট প্রাপ্ত (গড়)</th>
                             <th>শতকরা</th>
                             <th>গ্রেড</th>
                             <th>জিপিএ</th>
                             <th>অবস্থান</th>
+                            <th>অ্যাকশন</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -758,6 +1188,17 @@ const ClassBasedResults: React.FC = () => {
                                   >
                                     {positionDisplay}
                                   </span>
+                                </td>
+                                <td className={styles.actions}>
+                                  <div className={styles.actionButtons}>
+                                    <button
+                                      className={styles.printBtn}
+                                      onClick={() => handlePrintAggregate(agg)}
+                                      title="ফাইনাল রেজাল্ট প্রিন্ট"
+                                    >
+                                      <FaPrint />
+                                    </button>
+                                  </div>
                                 </td>
                               </tr>
                             );
