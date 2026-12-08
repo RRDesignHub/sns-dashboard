@@ -48,11 +48,11 @@ export const generateSingleAggregateHTML = (agg: any, academicYear: string) => {
         <thead>
           <tr>
             <th>সেমিস্টার</th>
-            <th>উপস্থিতি (৫)</th>
-            <th>অভিভাবক সভা (৫)</th>
-            <th>ফি প্রদান (৫)</th>
-            <th>শৃঙ্খলা (৫)</th>
-            <th>মোট (২০)</th>
+            <th>উপস্থিতি (5)</th>
+            <th>অভিভাবক সভা (5)</th>
+            <th>ফি প্রদান (5)</th>
+            <th>শৃঙ্খলা (5)</th>
+            <th>মোট (20)</th>
           </tr>
         </thead>
         <tbody>${behavioralRows}</tbody>
@@ -144,7 +144,7 @@ export const generateSingleAggregateHTML = (agg: any, academicYear: string) => {
         .summary-value { font-size: 16px; font-weight: bold; color: #166534; }
 
         .signatures {
-          position: absolute; bottom: -100px; left: 0; right: 0;
+          position: absolute; bottom: -130px; left: 0; right: 0;
           display: flex; justify-content: space-between; padding: 0 40px; 
         }
         .sig-box { text-align: center; width: 150px; }
@@ -178,10 +178,10 @@ export const generateSingleAggregateHTML = (agg: any, academicYear: string) => {
         <thead>
           <tr>
             <th style="text-align: left;">বিষয়ের নাম(মোট নম্বর)</th>
-            <th>১ম সেমি.</th>
-            <th>২য় সেমি.</th>
-            <th>৩য় সেমি.</th>
-            <th>৪র্থ সেমি.</th>
+            <th>১ম সেমিস্টার</th>
+            <th>২য় সেমিস্টার</th>
+            <th>৩য় সেমিস্টার</th>
+            <th>৪র্থ সেমিস্টার</th>
             <th>গড় নম্বর</th>
             <th>গ্রেড</th>
             <th>জিপিএ</th>
@@ -198,14 +198,14 @@ export const generateSingleAggregateHTML = (agg: any, academicYear: string) => {
       </div>
 
       <!-- ✅ নতুন রো: স্ট্যাটাস এবং পজিশন -->
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 10px 20px; border: 2px solid #166534; border-radius: 6px; background: #f0fdf4;">
-        <div style="font-size: 16px; font-weight: bold; color: ${agg.summary.isPassed ? "#166534" : "#dc2626"};">
-          ফলাফল: ${agg.summary.isPassed ? "পাস" : "ফেল"}
-        </div>
-        <div style="font-size: 16px; font-weight: bold; color: #166534;">
-          অবস্থান: ${positionStr}
-        </div>
-      </div>
+      <div style="display: flex; justify-content: center; align-items: center; gap: 60px; margin-top: 15px; padding: 12px 20px; border: 1px solid #166534; border-radius: 6px; background: #cae0d1ff;">
+  <div style="font-size: 18px; font-weight: bold; color: #222;">
+    ফলাফল: ${agg.summary.isPassed ? "পাস" : "ফেল"}
+  </div>
+  <div style="font-size: 18px; font-weight: bold; color: #222;">
+    অবস্থান: ${positionStr}
+  </div>
+</div>
 
       <div class="signatures">
         <div class="sig-box"><div class="sig-line"></div><div class="sig-text">শ্রেণি শিক্ষক</div></div>
