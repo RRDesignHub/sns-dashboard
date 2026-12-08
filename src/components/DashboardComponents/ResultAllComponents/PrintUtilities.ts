@@ -158,8 +158,8 @@ export const generateSingleAggregateHTML = (agg: any, academicYear: string) => {
       <div class="header">
         <img src="/logob.png" class="header-logo" alt="Logo" />
         <div class="header-text">
-          <h1>Shah Neyamat (RH:) KG & High School</h1>
-          <p>Karnaphuli, Chattogram || ESTD: 2004</p>
+          <h1>শাহ্ নেয়ামত (রহ:) কেজি এন্ড হাই স্কুল</h1>
+          <p>১নং বোর্ড বাজার, চরলক্ষ্যা, কর্ণফুলী, চট্টগ্রাম || স্থাপিত: ২০০৪</p>
           <p style="font-weight: bold; color: #000; margin-top: 4px;">চূড়ান্ত মূল্যায়ন ফলাফল : ${academicYear}</p>
         </div>
       </div>
@@ -261,7 +261,8 @@ export const generateAllAggregateHTML = (aggregates: any[], filters: any) => {
     </head>
     <body>
       <div class="header">
-        <h2>Shah Neyamat (RH:) KG & High School</h2>
+        <h2>শাহ্ নেয়ামত (রহ:) কেজি এন্ড হাই স্কুল</h2>
+          <p>১নং বোর্ড বাজার, চরলক্ষ্যা, কর্ণফুলী, চট্টগ্রাম || স্থাপিত: ২০০৪</p>
         <p>চূড়ান্ত মূল্যায়ন ফলাফল | শ্রেণি: ${filters.className} | শিক্ষাবর্ষ: ${filters.academicYear}</p>
       </div>
       <table>
