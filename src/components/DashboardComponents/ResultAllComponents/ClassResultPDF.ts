@@ -1,8 +1,8 @@
-import printStyles from "../../styles/DashboardPages/ClassResultPrint.css?inline";
+import printStyles from "../../../styles/DashboardPages/ClassResultPrint.css?inline";
 import type {
   ResultFilters,
   ResultListItem,
-} from "../../types/ClassBasedResult";
+} from "../../../types/ClassBasedResult";
 export const getClassPrintHTML = (
   results: ResultListItem[],
   filters: ResultFilters,
