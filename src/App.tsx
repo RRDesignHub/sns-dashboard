@@ -7,6 +7,7 @@ import { PrivateRoute } from "./routes/PrivateRoute";
 import Loading from "./components/shared/Loading";
 import Login from "./pages/Login";
 import ErrorPage from "./pages/ErrorPage";
+import RoleBasedRoute from "./routes/RoleBasedRoute";
 const queryClient = new QueryClient();
 const Home = lazy(() => import("./pages/Home"));
 
@@ -48,18 +49,21 @@ const CreateResult = lazy(
 );
 
 const ManageSubjects = lazy(
-  () => import("./pages/dashboardPages/TeacherPages/ManageSubjects"),
+  () => import("./pages/dashboardPages/adminPages/ManageSubjects"),
 );
 
 const ClassSubjectsAssign = lazy(
-  () => import("./pages/dashboardPages/TeacherPages/ClassSubjectAssignment"),
+  () => import("./pages/dashboardPages/adminPages/ClassSubjectAssignment"),
 );
 const ManageExams = lazy(
-  () => import("./pages/dashboardPages/TeacherPages/ManageExams"),
+  () => import("./pages/dashboardPages/adminPages/ManageExams"),
 );
 
 const ClassBasedResult = lazy(
   () => import("./pages/dashboardPages/TeacherPages/ClassBasedResults"),
+);
+const AdmitCards = lazy(
+  () => import("./pages/dashboardPages/TeacherPages/AdmitCards"),
 );
 
 // client pages reff
@@ -100,32 +104,126 @@ function App() {
                     </PrivateRoute>
                   }
                 >
-                  {/* Admin Routes */}
+                  {/* ---------------------------------------Admin Routes--------------------------------------- */}
                   <Route path="overview" element={<Overview />} />
 
                   {/* User Management */}
-                  <Route path="create-user" element={<CreateUser />} />
-                  <Route path="all-users" element={<AllUsers />} />
-                  <Route path="update-user/:id" element={<UpdateUser />} />
-                  {/* teachers management */}
-                  <Route path="add-teacher" element={<AddTeacher />} />
-                  <Route path="all-teachers" element={<AllTeachers />} />
-                  {/* School and exam Management */}
+                  <Route
+                    path="create-user"
+                    element={
+                      <RoleBasedRoute allowedRoles={["admin"]}>
+                        <CreateUser />
+                      </RoleBasedRoute>
+                    }
+                  />
 
-                  {/* teacher routes */}
-                  <Route path="add-student" element={<AddStudent />} />
-                  <Route path="all-students" element={<AllStudents />} />
-                  <Route path="admission-slips" element={<AdmissionSlip />} />
-                  <Route path="create-result" element={<CreateResult />} />
-                  <Route path="manage-subjects" element={<ManageSubjects />} />
+                  <Route
+                    path="all-users"
+                    element={
+                      <RoleBasedRoute allowedRoles={["admin"]}>
+                        <AllUsers />
+                      </RoleBasedRoute>
+                    }
+                  />
+                  <Route
+                    path="update-user/:id"
+                    element={
+                      <RoleBasedRoute allowedRoles={["admin"]}>
+                        <UpdateUser />
+                      </RoleBasedRoute>
+                    }
+                  />
+                  {/* teachers management */}
+                  <Route
+                    path="add-teacher"
+                    element={
+                      <RoleBasedRoute allowedRoles={["admin"]}>
+                        <AddTeacher />
+                      </RoleBasedRoute>
+                    }
+                  />
+                  <Route
+                    path="all-teachers"
+                    element={
+                      <RoleBasedRoute allowedRoles={["admin"]}>
+                        <AllTeachers />
+                      </RoleBasedRoute>
+                    }
+                  />
+
+                  {/* subject management */}
+                  <Route
+                    path="manage-subjects"
+                    element={
+                      <RoleBasedRoute allowedRoles={["admin"]}>
+                        <ManageSubjects />
+                      </RoleBasedRoute>
+                    }
+                  />
                   <Route
                     path="class-subjects-assign"
-                    element={<ClassSubjectsAssign />}
+                    element={
+                      <RoleBasedRoute allowedRoles={["admin"]}>
+                        <ClassSubjectsAssign />
+                      </RoleBasedRoute>
+                    }
                   />
-                  <Route path="manage-exams" element={<ManageExams />} />
+
+                  {/* exam management */}
+                  <Route
+                    path="manage-exams"
+                    element={
+                      <RoleBasedRoute allowedRoles={["admin"]}>
+                        <ManageExams />
+                      </RoleBasedRoute>
+                    }
+                  />
+
+                  {/* School and exam Management */}
+
+                  {/*  ---------------------------------------teacher routes  ---------------------------------------*/}
+
+                  <Route
+                    path="add-student"
+                    element={
+                      <RoleBasedRoute allowedRoles={["teacher"]}>
+                        <AddStudent />
+                      </RoleBasedRoute>
+                    }
+                  />
+                  <Route path="all-students" element={<AllStudents />} />
+                  <Route
+                    path="admission-slips"
+                    element={
+                      <RoleBasedRoute allowedRoles={["teacher"]}>
+                        <AdmissionSlip />
+                      </RoleBasedRoute>
+                    }
+                  />
+                  <Route
+                    path="create-result"
+                    element={
+                      <RoleBasedRoute allowedRoles={["teacher"]}>
+                        <CreateResult />
+                      </RoleBasedRoute>
+                    }
+                  />
+
                   <Route
                     path="dashboard-results"
-                    element={<ClassBasedResult />}
+                    element={
+                      <RoleBasedRoute allowedRoles={["teacher"]}>
+                        <ClassBasedResult />
+                      </RoleBasedRoute>
+                    }
+                  />
+                  <Route
+                    path="admit-cards"
+                    element={
+                      <RoleBasedRoute allowedRoles={["teacher"]}>
+                        <AdmitCards />
+                      </RoleBasedRoute>
+                    }
                   />
                 </Route>
 

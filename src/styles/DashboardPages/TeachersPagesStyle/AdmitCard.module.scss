@@ -1,0 +1,787 @@
+
+@import "../../variables";
+@import "../../mixin";
+
+/* =========================================
+   THEME COLORS
+========================================= */
+
+$admit-green: #166534;
+$admit-dark: #052e16;
+$admit-light: #f0fdf4;
+$admit-gold: #d4af37;
+$admit-yellow: #fef9c3;
+$admit-white: #ffffff;
+$admit-border: #d1d5db;
+
+/* =========================================
+   MAIN PAGE
+========================================= */
+
+.admitPage {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px;
+
+  @include respond-to("md") {
+    padding: 20px;
+  }
+}
+
+/* =========================================
+   HERO
+========================================= */
+
+.hero {
+  text-align: center;
+  position: relative;
+  padding: 20px 10px 25px;
+  margin-bottom: 20px;
+}
+
+.heroIcon {
+  width: 55px;
+  height: 55px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $admit-light;
+  color: $admit-green;
+  border: 1px solid rgba($admit-gold, 0.5);
+  font-size: 26px;
+  box-shadow: 0 5px 15px rgba($admit-green, 0.1);
+}
+
+.heroTitle {
+  font-size: $font-xl;
+  font-weight: $font-weight-bold;
+  color: $admit-dark;
+  margin-bottom: 8px;
+
+  @include respond-to("md") {
+    font-size: $font-2xl;
+  }
+}
+
+.heroSubtitle {
+  max-width: 550px;
+  margin: auto;
+  color: $color-gray-600;
+  font-size: $font-sm;
+  line-height: 1.7;
+}
+
+.heroDecor {
+  width: 100px;
+  height: 3px;
+  margin: 15px auto 0;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    $admit-gold,
+    $admit-green,
+    transparent
+  );
+}
+
+/* =========================================
+   FILTER SECTION
+========================================= */
+
+.filterSection {
+  margin-bottom: 25px;
+}
+
+.filterCard {
+  background: $admit-white;
+  border: 1px solid rgba($admit-gold, 0.4);
+  border-radius: $radius-xl;
+  padding: 18px;
+  box-shadow:
+    0 10px 30px rgba($admit-green, 0.08),
+    0 3px 10px rgba($color-black, 0.04);
+
+  @include respond-to("md") {
+    padding: 25px;
+  }
+}
+
+.filterTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: $font-md;
+  font-weight: $font-weight-bold;
+  color: $admit-green;
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid $admit-light;
+
+  svg {
+    color: $admit-gold;
+  }
+}
+
+.filterGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+
+  @include respond-to("sm") {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include respond-to("lg") {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: $font-sm;
+    font-weight: $font-weight-semibold;
+    color: $admit-dark;
+
+    svg {
+      color: $admit-green;
+    }
+  }
+}
+
+.required {
+  color: #dc2626;
+  font-weight: bold;
+}
+
+.filterSelect {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid $admit-border;
+  border-radius: $radius-md;
+  background: #f9fafb;
+  color: $color-gray-800;
+  font-size: $font-sm;
+  font-family: inherit;
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover {
+    border-color: $admit-green;
+    background: $admit-white;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $admit-green;
+    background: $admit-white;
+    box-shadow: 0 0 0 3px rgba($admit-green, 0.12);
+  }
+}
+
+/* =========================================
+   FILTER BUTTONS
+========================================= */
+
+.filterActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.searchBtn,
+.clearBtn,
+.printAllBtn,
+.printBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 20px;
+  border-radius: $radius-md;
+  font-size: $font-sm;
+  font-weight: $font-weight-semibold;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+.searchBtn {
+  background: linear-gradient(135deg, #166534, #15803d);
+  color: white;
+  border: 1px solid $admit-green;
+  box-shadow: 0 4px 10px rgba($admit-green, 0.2);
+
+  &:hover:not(:disabled) {
+    background: $admit-dark;
+    transform: translateY(-2px);
+  }
+}
+
+.clearBtn {
+  background: white;
+  color: $admit-green;
+  border: 1px solid $admit-green;
+
+  &:hover:not(:disabled) {
+    background: $admit-light;
+  }
+}
+
+.filterNote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 11px 13px;
+  border-radius: $radius-md;
+  background: $admit-yellow;
+  color: #854d0e;
+  font-size: 12px;
+  line-height: 1.6;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+/* =========================================
+   RESULTS SECTION
+========================================= */
+
+.resultsSection {
+  background: $admit-white;
+  border: 1px solid rgba($admit-gold, 0.4);
+  border-radius: $radius-xl;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba($admit-green, 0.07);
+}
+
+.resultsHeader {
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  background: $admit-light;
+  border-bottom: 2px solid rgba($admit-gold, 0.5);
+
+  h3 {
+    margin: 0 0 7px;
+    font-size: $font-md;
+    color: $admit-dark;
+    font-weight: $font-weight-bold;
+  }
+
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    font-size: 12px;
+    color: $color-gray-600;
+  }
+}
+
+.resultActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.resultCount {
+  background: $admit-yellow;
+  color: $admit-dark;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  border: 1px solid $admit-gold;
+}
+
+.printAllBtn {
+  background: $admit-green;
+  color: white;
+  border: none;
+  box-shadow: 0 4px 10px rgba($admit-green, 0.2);
+
+  &:hover:not(:disabled) {
+    background: $admit-dark;
+    transform: translateY(-2px);
+  }
+}
+
+/* =========================================
+   STUDENT TABLE
+========================================= */
+
+.tableContainer {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.studentTable {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+
+  thead {
+    background: $admit-green;
+
+    th {
+      padding: 14px 12px;
+      color: white;
+      font-size: 13px;
+      font-weight: bold;
+      text-align: center;
+      white-space: nowrap;
+      border-bottom: 3px solid $admit-gold;
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid #e5e7eb;
+      transition: background 0.2s;
+
+      &:hover {
+        background: $admit-light;
+      }
+
+      &:nth-child(even) {
+        background: #fafafa;
+
+        &:hover {
+          background: $admit-light;
+        }
+      }
+    }
+
+    td {
+      padding: 12px;
+      text-align: center;
+      font-size: 13px;
+      color: $color-gray-700;
+      vertical-align: middle;
+    }
+  }
+}
+
+.studentImg {
+  width: 43px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 5px;
+  border: 2px solid $admit-gold;
+  background: #f3f4f6;
+}
+
+.rollCell {
+  font-size: 15px !important;
+  font-weight: bold;
+  color: $admit-green !important;
+}
+
+.nameCell {
+  font-weight: $font-weight-semibold;
+  text-align: left !important;
+  color: $admit-dark !important;
+}
+
+.printBtn {
+  padding: 8px 14px;
+  background: $admit-light;
+  color: $admit-green;
+  border: 1px solid rgba($admit-green, 0.3);
+
+  &:hover:not(:disabled) {
+    background: $admit-green;
+    color: white;
+  }
+}
+
+/* =========================================
+   LOADING AND EMPTY STATE
+========================================= */
+
+.loading,
+.emptyState {
+  padding: 45px 15px;
+  text-align: center;
+  color: $color-gray-500;
+}
+
+.loading {
+  font-size: $font-md;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+
+  svg {
+    font-size: 35px;
+    color: $admit-gold;
+  }
+
+  p {
+    font-size: $font-md;
+    font-weight: $font-weight-semibold;
+    margin: 0;
+    color: $admit-dark;
+  }
+
+  span {
+    font-size: $font-sm;
+  }
+}
+
+/* =========================================
+   PRINT AREA - SCREEN HIDDEN
+========================================= */
+
+.printArea {
+  display: none;
+}
+
+/* =========================================
+   A5 LANDSCAPE ADMIT CARD
+========================================= */
+
+.admitCard {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  padding: 8mm;
+  overflow: hidden;
+  border: 2px solid $admit-green;
+  outline: 1px solid $admit-gold;
+  outline-offset: -5px;
+  background: white;
+  color: #111827;
+  font-family: "Nikosh", "Siyam Rupali", "Noto Sans Bengali", Arial, sans-serif;
+  page-break-after: always;
+  break-after: page;
+  display: flex;
+  flex-direction: column;
+  z-index: 0;
+
+  &:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}
+/* ========== HEADER (Compact) ========== */
+.cardHeader {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 2px solid #166534;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+}
+
+.headerTop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.schoolLogo {
+  width: 50px; /* ✅ লোগো ছোট করা হয়েছে */
+  height: 50px;
+  object-fit: contain;
+}
+
+.schoolInfo {
+  text-align: center;
+  h1 {
+    font-size: 22px; /* ✅ ফন্ট সাইজ কমানো হয়েছে */
+    margin: 0;
+    color: #166534;
+  }
+  p {
+    font-size: 14px; /* ✅ সাবটাইটেল ছোট করা হয়েছে */
+    margin: 2px 0 0;
+    color: #444;
+  }
+}
+
+.headerExam {
+  text-align: center;
+  margin-top: 8px;
+  background: #f0fdf4;
+  padding: 5px;
+  border: 1px solid #166534;
+  border-radius: 4px;
+  
+  p {
+    font-size: 11px;
+    font-weight: 600;
+    color: #333;
+    margin: 0 0 2px 0;
+  }
+  
+  h2 {
+    font-size: 16px;
+    font-weight: bold;
+    color: #166534;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+}
+
+/* ========== CARD BODY (2-Column Grid) ========== */
+.cardBody {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+
+.studentDetails {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* ✅ ২ কলাম */
+  gap: 8px 15px; /* ✅ সারি এবং কলামের গ্যাপ */
+}
+
+.detailRow {
+  display: flex;
+  flex-direction: column; /* ✅ লেবেল এবং ভ্যালু উপর-নিচ */
+  border-bottom: 1px dotted #ccc;
+  padding-bottom: 2px;
+  
+  span {
+    font-size: 10px;
+    color: #666;
+    font-weight: 500;
+  }
+  
+  strong {
+    font-size: 13px;
+    color: #000;
+    font-weight: bold;
+  }
+}
+
+.photoSection {
+  width: 100px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  
+  .studentPhoto {
+    width: 85px; 
+    object-fit: cover;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+  
+  p {
+    font-size: 10px;
+    color: #666;
+    margin-top: 4px;
+    text-align: center;
+  }
+}
+
+/* =========================================
+   EXAM INSTRUCTIONS
+========================================= */
+
+.instructions {
+  position: relative;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-left: 3px solid $admit-gold;
+  background: rgba($admit-yellow, 0.4);
+  z-index: 1;
+
+  h4 {
+    text-align: center;
+    margin: 0 0 5px;
+    font-size: 11px;
+    color: $admit-green;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 17px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 15px;
+  }
+
+  li {
+    font-size: 9px;
+    line-height: 1.5;
+    color: #374151;
+  }
+}
+
+/* =========================================
+   SIGNATURES
+========================================= */
+
+.cardFooter {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: auto;
+  padding: 25px 10px 5px;
+  z-index: 1;
+}
+
+.signature {
+  width: 27%;
+  text-align: center;
+
+  span {
+    display: block;
+    border-top: 1px solid #111827;
+    margin-bottom: 5px;
+  }
+
+  p {
+    font-size: 10px;
+    font-weight: bold;
+    margin: 0;
+    color: $admit-dark;
+  }
+}
+
+/* =========================================
+   WATERMARK
+========================================= */
+
+.cardWatermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 0;
+  pointer-events: none;
+
+  img {
+    width: 190px;
+    height: 190px;
+    object-fit: contain;
+    opacity: 0.07;
+  }
+}
+
+/* =========================================
+   PRINT MEDIA
+========================================= */
+
+@media print {
+  @page {
+    size: A5 landscape;
+    margin: 0;
+  }
+
+  :global(html),
+  :global(body) {
+    width: 210mm;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  :global(body *) {
+    visibility: hidden !important;
+  }
+
+  .printArea,
+  .printArea * {
+    visibility: visible !important;
+  }
+
+  .printArea {
+    display: block !important;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 210mm;
+    margin: 0;
+    padding: 0;
+    background: white;
+  }
+
+  .admitCard {
+    display: none !important;
+    width: 210mm;
+    height: 148mm;
+    min-height: 148mm;
+    margin: 0;
+    padding: 7mm;
+    border: 2px solid $admit-green;
+    outline: 1px solid $admit-gold;
+    outline-offset: -5px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: white !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .printAll .admitCard {
+    display: flex !important;
+  }
+
+  .printSingle .admitCard.isPrintTarget {
+    display: flex !important;
+  }
+
+  .admitCard:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .schoolInfo h1 {
+    color: $admit-dark !important;
+  }
+
+  .examHeading span {
+    background: $admit-green !important;
+    color: white !important;
+  }
+
+  .instructions {
+    background: $admit-yellow !important;
+  }
+
+  .cardWatermark img {
+    opacity: 0.07 !important;
+  }
+}

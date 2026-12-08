@@ -6,6 +6,7 @@ import {
   FaBook,
   FaCalendarAlt,
   FaFileInvoiceDollar,
+  FaFileSignature,
   FaRegIdCard,
   FaRegMoneyBillAlt,
   FaSitemap,
@@ -19,6 +20,7 @@ import {
   MdAddChart,
   MdClass,
   MdDashboard,
+  MdEventSeat,
   MdInventory,
   MdOutlineAddchart,
   MdReceipt,
@@ -77,7 +79,7 @@ const SidebarNav = () => {
       links: [
         {
           name: "সকল শিক্ষার্থী",
-          path: "/dashboard/students",
+          path: "/dashboard/all-students",
           icon: PiUsersFourFill,
         },
         { name: "শিক্ষক যোগ", path: "/dashboard/add-teacher", icon: TiUserAdd },
@@ -92,17 +94,20 @@ const SidebarNav = () => {
           icon: HiSpeakerphone,
         },
         {
-          name: "বিষয়সমূহ",
-          path: "/dashboard/subjects",
-          icon: RiBookShelfFill,
+          name: "বিষয় ব্যবস্থাপনা",
+          path: "/dashboard/manage-subjects",
+          icon: FaBook, // or MdSubject, GiBookshelf
         },
         {
-          name: "এডমিট কার্ড",
-          path: "/dashboard/class-admit-cards",
-          icon: FaRegIdCard,
+          name: "ক্লাসভিত্তিক বিষয়",
+          path: "/dashboard/class-subjects-assign",
+          icon: MdClass, // or FaChalkboardTeacher, GiClassroom
         },
-        { name: "ফলাফল", path: "/dashboard/dashboard-results", icon: GiPapers },
-        { name: "বিশেষ কাজ", path: "/dashboard/special-task", icon: FaTasks },
+        {
+          name: "পরীক্ষা ব্যবস্থাপনা",
+          path: "/dashboard/manage-exams",
+          icon: FaCalendarAlt, // or MdEvent, GiNotebook
+        },
       ],
     },
   ];
@@ -138,37 +143,32 @@ const SidebarNav = () => {
       heading: "Academic & Results",
       links: [
         {
-          name: "বিষয় ব্যবস্থাপনা",
-          path: "/dashboard/manage-subjects",
-          icon: FaBook, // or MdSubject, GiBookshelf
-        },
-        {
-          name: "ক্লাসভিত্তিক বিষয়",
-          path: "/dashboard/class-subjects-assign",
-          icon: MdClass, // or FaChalkboardTeacher, GiClassroom
-        },
-        {
-          name: "পরীক্ষা ব্যবস্থাপনা",
-          path: "/dashboard/manage-exams",
-          icon: FaCalendarAlt, // or MdEvent, GiNotebook
-        },
-        {
           name: "ফলাফল তৈরি",
           path: "/dashboard/create-result",
           icon: MdOutlineAddchart,
         },
         { name: "ফলাফল", path: "/dashboard/dashboard-results", icon: GiPapers },
-        {
-          name: "এডমিট কার্ড",
-          path: "/dashboard/class-admit-cards",
-          icon: FaRegIdCard,
-        },
       ],
     },
+
     {
       heading: "Other Tasks",
       links: [
-        { name: "বিশেষ কাজ", path: "/dashboard/special-task", icon: FaTasks },
+        {
+          name: "এডমিট কার্ড",
+          path: "/dashboard/admit-cards",
+          icon: FaRegIdCard,
+        },
+        {
+          name: "পরীক্ষার সীট কার্ড",
+          path: "/dashboard/exam-seat-card",
+          icon: MdEventSeat,
+        },
+        {
+          name: "স্বাক্ষর পত্র",
+          path: "/dashboard/signature-sheet",
+          icon: FaFileSignature,
+        },
       ],
     },
   ];

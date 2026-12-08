@@ -436,8 +436,9 @@ export const getPrintHTML = (result: any) => {
           <div class="school-header">
             <img src="/logob.png" class="header-logo" alt="School Logo">
             <div class="header-text-content">
-              <div class="school-name">শাহ নেয়ামত (রহ:) কেজি এন্ড হাই স্কুল</div>
-              <div class="school-address">১নং বোর্ড বাজার, চরলক্ষ্যা, কর্ণফুলী, চট্টগ্রাম</div>
+            
+              <div class="school-name">শাহ্ নেয়ামত (রহ:) কেজি এন্ড হাই স্কুল</div>
+              <div class="school-address">১নং বোর্ড বাজার, চরলক্ষ্যা, কর্ণফুলী, চট্টগ্রাম || স্থাপিত: ২০০৪</div>
               <div class="exam-info">${result.examSnapshot?.name || ""} পরীক্ষার ফলাফল : ${result.academicYear || ""}</div>
             </div>
           </div>

@@ -303,8 +303,8 @@ const AllStudents: React.FC = () => {
         <div class="header">
           <img src="/logob.png" class="header-logo" alt="Logo" />
           <div class="header-text">
-            <h1>Shah Neyamat (RH:) KG & High School</h1>
-            <p>Karnaphuli, Chattogram || ESTD: 2004</p>
+            <h1>শাহ্ নেয়ামত (রহ:) কেজি এন্ড হাই স্কুল</h1>
+            <p>১নং বোর্ড বাজার, চরলক্ষ্যা, কর্ণফুলী, চট্টগ্রাম || স্থাপিত: ২০০৪</p>
           </div>
         </div>
 
