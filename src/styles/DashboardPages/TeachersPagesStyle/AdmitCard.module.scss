@@ -498,7 +498,7 @@ $admit-border: #d1d5db;
 .cardHeader {
   display: flex;
   flex-direction: column;
-  border-bottom: 2px solid #166534;
+ 
   padding-bottom: 6px;
   margin-bottom: 12px;
 }
@@ -519,34 +519,34 @@ $admit-border: #d1d5db;
 .schoolInfo {
   text-align: center;
   h1 {
-    font-size: 22px; /* ✅ ফন্ট সাইজ কমানো হয়েছে */
+    font-size: 28px; /* ✅ ফন্ট সাইজ কমানো হয়েছে */
     margin: 0;
     color: #166534;
   }
   p {
-    font-size: 14px; /* ✅ সাবটাইটেল ছোট করা হয়েছে */
-    margin: 2px 0 0;
+    font-size: 16px; /* ✅ সাবটাইটেল ছোট করা হয়েছে */
+    margin: 0;
     color: #444;
   }
 }
 
 .headerExam {
   text-align: center;
-  margin-top: 8px;
+  margin-top: 2px;
   background: #f0fdf4;
-  padding: 5px;
+  padding: 2px;
   border: 1px solid #166534;
   border-radius: 4px;
   
   p {
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 600;
     color: #333;
     margin: 0 0 2px 0;
   }
   
   h2 {
-    font-size: 16px;
+    font-size: 22px;
     font-weight: bold;
     color: #166534;
     margin: 0;
@@ -559,7 +559,7 @@ $admit-border: #d1d5db;
 .cardBody {
   display: flex;
   gap: 15px;
-  margin-bottom: 10px;
+  margin-bottom: 3px;
 }
 
 .studentDetails {
@@ -576,13 +576,13 @@ $admit-border: #d1d5db;
   padding-bottom: 2px;
   
   span {
-    font-size: 10px;
+    font-size: 12px;
     color: #666;
     font-weight: 500;
   }
   
   strong {
-    font-size: 13px;
+    font-size: 14px;
     color: #000;
     font-weight: bold;
   }
@@ -604,7 +604,7 @@ $admit-border: #d1d5db;
   }
   
   p {
-    font-size: 10px;
+    font-size: 12px;
     color: #666;
     margin-top: 4px;
     text-align: center;
@@ -626,7 +626,7 @@ $admit-border: #d1d5db;
   h4 {
     text-align: center;
     margin: 0 0 5px;
-    font-size: 11px;
+    font-size: 14px;
     color: $admit-green;
   }
 
@@ -639,7 +639,7 @@ $admit-border: #d1d5db;
   }
 
   li {
-    font-size: 9px;
+    font-size: 10px;
     line-height: 1.5;
     color: #374151;
   }
@@ -670,7 +670,7 @@ $admit-border: #d1d5db;
   }
 
   p {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: bold;
     margin: 0;
     color: $admit-dark;

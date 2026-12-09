@@ -66,6 +66,10 @@ const AdmitCards = lazy(
   () => import("./pages/dashboardPages/TeacherPages/AdmitCards"),
 );
 
+const ExamSeatCards = lazy(
+  () => import("./pages/dashboardPages/TeacherPages/ExamSeat"),
+);
+
 // client pages reff
 const ClientLayout = lazy(() => import("./layouts/ClientLayout"));
 const ClientResultView = lazy(() => import("./pages/ClientResultPage"));
@@ -222,6 +226,14 @@ function App() {
                     element={
                       <RoleBasedRoute allowedRoles={["teacher"]}>
                         <AdmitCards />
+                      </RoleBasedRoute>
+                    }
+                  />
+                  <Route
+                    path="exam-seat-card"
+                    element={
+                      <RoleBasedRoute allowedRoles={["teacher"]}>
+                        <ExamSeatCards />
                       </RoleBasedRoute>
                     }
                   />
