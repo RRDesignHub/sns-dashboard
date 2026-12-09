@@ -1,29 +1,39 @@
 @import "../variables";
 @import "../mixin";
 
+
+
+// Local Golden-Yellow Accent Tokens (harmonized with $color-primary & $color-warning)
+$gold-50: #fefce8;
+$gold-100: #fef9c3;
+$gold-200: #fef08a;
+$gold-400: #facc15;
+$gold-500: #d4af37;
+$gold-600: #b48a1e;
+
 /* ============ PAGE WRAPPER ============ */
 .studentListPage {
-  max-width: 1080px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: $spacing-2;
+  color: $color-gray-900;
 
   @include respond-to("md") {
     padding: $spacing-4;
   }
 }
 
-/* ============ HERO ============ */
+/* ============ HERO HEADER ============ */
 .hero {
   text-align: center;
-  padding: $spacing-4 0 $spacing-3;
+  padding: $spacing-4 0 $spacing-5;
+  margin-bottom: $spacing-5;
   position: relative;
 
   @include respond-to("md") {
-    padding: $spacing-6 0 $spacing-8;
+    padding: $spacing-6 0 $spacing-6;
   }
 }
-
-
 
 .heroTitle {
   font-size: $font-xl;
@@ -32,8 +42,9 @@
   letter-spacing: -0.02em;
   background: linear-gradient(
     135deg,
-    $color-primary-900 0%,
-    $color-primary-700 100%
+    $color-primary-950 0%,
+    $color-primary-800 50%,
+    $gold-600 100%
   );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -47,7 +58,7 @@
 .heroSubtitle {
   font-size: $font-sm;
   color: $color-gray-600;
-  max-width: 520px;
+  max-width: 540px;
   margin: 0 auto;
   line-height: 1.6;
 }
@@ -57,12 +68,15 @@
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 120px;
-  height: 2px;
+  width: 140px;
+  height: 3px;
+  border-radius: $radius-full;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    $color-warning 50%,
+    $color-primary-700 25%,
+    $gold-500 50%,
+    $color-primary-700 75%,
     transparent 100%
   );
 }
@@ -73,12 +87,12 @@
 }
 
 .filterCard {
-  background: $color-white;
+  background: linear-gradient(180deg, $color-white 0%, $color-primary-50 100%);
   border-radius: $radius-xl;
   box-shadow:
-    0 10px 30px -5px rgba($color-primary-900, 0.15),
-    0 4px 12px -2px rgba($color-black, 0.05);
-  border: 1px solid rgba($color-primary-200, 0.5);
+    0 10px 28px -6px rgba($color-primary-950, 0.14),
+    0 4px 10px -2px rgba($color-black, 0.05);
+  border: 1.5px solid rgba($gold-500, 0.45);
   padding: $spacing-4;
   overflow: hidden;
 
@@ -92,60 +106,58 @@
   font-size: $font-md;
   font-weight: $font-weight-bold;
   color: $color-primary-900;
-  margin-bottom: $spacing-4;
+  margin: 0 0 $spacing-4;
   padding-bottom: $spacing-3;
-  border-bottom: 2px solid $color-primary-100;
-  
+  border-bottom: 2px solid rgba($gold-500, 0.35);
+
   svg {
-    color: $color-primary-600;
+    color: $gold-600;
   }
 }
 
 .filterGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: $spacing-4;
+  @include grid(1fr, unset, $spacing-4);
   margin-bottom: $spacing-5;
-  
-  @include respond-to('sm') {
+
+  @include respond-to("sm") {
     grid-template-columns: repeat(2, 1fr);
   }
-  
-  @include respond-to('lg') {
-    grid-template-columns: repeat(5, 1fr); 
+
+  @include respond-to("lg") {
+    grid-template-columns: repeat(5, 1fr);
   }
 }
 
 .filterGroup {
   @include flex(column, flex-start, stretch, $spacing-2);
-  
+
   label {
     font-size: $font-sm;
-    font-weight: $font-weight-medium;
-    color: $color-gray-700;
+    font-weight: $font-weight-semibold;
+    color: $color-gray-800;
     @include flex(row, flex-start, center, $spacing-1);
-    
+
     svg {
       font-size: $font-xs;
-      color: $color-primary-600;
-    }
-    
-    span {
-      color: $color-error;
-      font-weight: $font-weight-bold;
+      color: $color-primary-700;
     }
   }
+}
+
+.required {
+  color: $color-error;
+  font-weight: $font-weight-bold;
 }
 
 .filterSelect,
 .filterInput {
   width: 100%;
   padding: $spacing-3;
-  border: 1.5px solid $color-gray-200;
+  border: 1.5px solid $color-gray-300;
   border-radius: $radius-md;
   font-size: $font-sm;
-  color: $color-gray-800;
-  background: $color-gray-50;
+  color: $color-gray-900;
+  background-color: $color-white;
   transition: all $transition-base;
   font-family: inherit;
 
@@ -154,15 +166,13 @@
   }
 
   &:hover {
-    border-color: $color-primary-300;
-    background: $color-white;
+    border-color: $gold-500;
   }
 
   &:focus {
     outline: none;
-    border-color: $color-primary-500;
-    background: $color-white;
-    box-shadow: 0 0 0 3px rgba($color-primary-500, 0.15);
+    border-color: $color-primary-700;
+    box-shadow: 0 0 0 3px rgba($gold-500, 0.22);
   }
 }
 
@@ -170,7 +180,7 @@
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%236b7280'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23166534'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right $spacing-3 center;
   background-size: 16px;
@@ -178,16 +188,18 @@
 }
 
 .filterActions {
-  @include flex(row, flex-start, center, $spacing-3);
+  @include flex(row, flex-start, center, $spacing-3, wrap);
   margin-top: $spacing-4;
   padding-top: $spacing-4;
-  border-top: 1px solid $color-gray-100;
+  border-top: 1px solid rgba($color-primary-800, 0.12);
 }
 
-/* ============ BUTTONS ============ */
+/* ============ BUTTONS (GREEN, GOLD, WHITE, BLACK) ============ */
 .searchBtn,
 .clearBtn,
-.printBtnTop {
+.printBtnTop,
+.dynamicSheetBtn,
+.addColBtn {
   @include flex(row, center, center, $spacing-2);
   padding: $spacing-3 $spacing-5;
   border-radius: $radius-md;
@@ -195,6 +207,7 @@
   font-weight: $font-weight-semibold;
   cursor: pointer;
   transition: all $transition-base;
+  @include focus-ring;
 
   &:disabled {
     opacity: 0.5;
@@ -205,33 +218,36 @@
 .searchBtn {
   background: linear-gradient(
     135deg,
-    $color-primary-700 0%,
-    $color-primary-600 50%,
+    $color-primary-900 0%,
+    $color-primary-700 55%,
     $color-primary-800 100%
   );
-  background-size: 200% 100%;
-  background-position: 0% 50%;
-  border: none;
+  border: 1px solid $gold-500;
   color: $color-white;
   box-shadow:
-    0 4px 14px rgba($color-primary-700, 0.35),
-    inset 0 1px 0 rgba($color-white, 0.2);
+    0 4px 14px rgba($color-primary-900, 0.35),
+    inset 0 1px 0 rgba($gold-200, 0.35);
 
   &:hover:not(:disabled) {
-    background-position: 100% 50%;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba($color-primary-700, 0.45);
+    background: linear-gradient(
+      135deg,
+      $color-primary-800 0%,
+      $color-primary-600 100%
+    );
+    box-shadow: 0 6px 20px rgba($color-primary-800, 0.45);
   }
 }
 
 .clearBtn {
   background: $color-white;
-  color: $color-gray-700;
+  color: $color-gray-900;
   border: 1.5px solid $color-gray-300;
 
   &:hover:not(:disabled) {
-    background: $color-gray-100;
-    border-color: $color-gray-400;
+    background: $gold-50;
+    border-color: $gold-500;
+    color: $color-black;
     transform: translateY(-2px);
   }
 }
@@ -239,18 +255,38 @@
 .printBtnTop {
   background: linear-gradient(
     135deg,
-    $color-primary-700,
-    $color-teal-500
+    $color-primary-950 0%,
+    $color-primary-800 60%,
+    $gold-600 100%
   );
-  border: none;
+  border: 1px solid $gold-400;
   color: $color-white;
-  box-shadow:
-    0 4px 14px rgba($color-primary-700, 0.35),
-    inset 0 1px 0 rgba($color-white, 0.2);
+  box-shadow: 0 4px 14px rgba($color-primary-950, 0.3);
+
+  svg {
+    color: $gold-200;
+  }
 
   &:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba($color-primary-700, 0.45);
+    box-shadow: 0 8px 20px rgba($color-primary-900, 0.42);
+  }
+}
+
+.dynamicSheetBtn {
+  background: linear-gradient(135deg, $gold-500 0%, $gold-200 50%, $gold-500 100%);
+  border: 1.5px solid $color-primary-900;
+  color: $color-gray-900;
+  font-weight: $font-weight-bold;
+  box-shadow: 0 4px 12px rgba($gold-600, 0.3);
+
+  svg {
+    color: $color-primary-900;
+  }
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba($gold-600, 0.45);
   }
 }
 
@@ -259,159 +295,178 @@
   background: $color-white;
   border-radius: $radius-xl;
   box-shadow:
-    0 10px 30px -5px rgba($color-primary-900, 0.15),
+    0 12px 30px -6px rgba($color-primary-950, 0.14),
     0 4px 12px -2px rgba($color-black, 0.05);
-  border: 1px solid rgba($color-primary-200, 0.5);
+  border: 1.5px solid rgba($color-primary-700, 0.25);
   overflow: hidden;
+  margin-bottom: $spacing-6;
 }
 
 .resultsHeader {
   padding: $spacing-4 $spacing-5;
-  border-bottom: 2px solid $color-primary-100;
-  background: $color-gray-50;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: $spacing-3;
-  
+  border-bottom: 2px solid $gold-500;
+  background: linear-gradient(
+    135deg,
+    $color-primary-950 0%,
+    $color-primary-900 65%,
+    $color-primary-800 100%
+  );
+  @include flex(row, space-between, center, $spacing-3, wrap);
+
   h3 {
     font-size: $font-md;
     font-weight: $font-weight-bold;
-    color: $color-primary-900;
+    color: $color-white;
     margin: 0;
-    @include flex(row, flex-start, center, $spacing-2);
+    @include flex(row, flex-start, center, $spacing-2, wrap);
   }
 }
 
-.resultCount {
-  font-size: $font-sm;
-  font-weight: $font-weight-medium;
-  color: $color-primary-700;
-  background: rgba($color-primary-100, 0.5);
-  padding: $spacing-1 $spacing-3;
-  border-radius: $radius-full;
+.headerActionsGroup {
+  @include flex(row, flex-end, center, $spacing-3, wrap);
 }
 
-/* ========== TABLE ========== */
+.resultCount {
+  font-size: $font-xs;
+  font-weight: $font-weight-bold;
+  color: $color-gray-900;
+  background: linear-gradient(135deg, $gold-200 0%, $gold-500 100%);
+  padding: $spacing-1 $spacing-3;
+  border-radius: $radius-full;
+  box-shadow: 0 2px 6px rgba($color-black, 0.25);
+}
+
+/* ============ STUDENT DIRECTORY TABLE ============ */
 .tableContainer {
   overflow-x: auto;
 }
 
 .tableWrapper {
-  min-width: 800px;
+  min-width: 780px;
 }
 
 .studentTable {
   width: 100%;
   border-collapse: collapse;
-  
+
   thead {
-    background: $color-gray-50;
-    border-bottom: 2px solid $color-gray-200;
-    
+    background: linear-gradient(90deg, $color-primary-50 0%, $gold-50 100%);
+    border-bottom: 2px solid $color-primary-700;
+
     th {
-      padding: $spacing-3 $spacing-3;
+      padding: $spacing-3 $spacing-4;
       text-align: left;
       font-size: $font-xs;
       font-weight: $font-weight-bold;
       text-transform: uppercase;
-      color: $color-gray-600;
+      letter-spacing: 0.04em;
+      color: $color-primary-950;
     }
   }
-  
+
   tbody {
     tr {
-      border-bottom: 1px solid $color-gray-100;
-      transition: background $transition-base;
-      
+      border-bottom: 1px solid $color-gray-200;
+      transition: background $transition-fast;
+
+      &:nth-child(even) {
+        background-color: rgba($color-primary-50, 0.35);
+      }
+
       &:hover {
-        background: rgba($color-primary-50, 0.4);
+        background-color: $gold-50;
       }
     }
-    
+
     td {
-      padding: $spacing-3 $spacing-3;
+      padding: $spacing-3 $spacing-4;
       font-size: $font-sm;
-      color: $color-gray-700;
+      color: $color-gray-900;
       vertical-align: middle;
     }
   }
 }
 
 .imgCell {
-  width: 50px;
+  width: 56px;
 }
 
 .studentImg {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid rgba($color-primary-200, 0.6);
-  background: $color-gray-100;
+  border: 2px solid $gold-500;
+  box-shadow: 0 2px 6px rgba($color-black, 0.15);
+  background: $color-white;
 }
 
 .rollCell {
-  font-weight: $font-weight-semibold;
+  font-weight: $font-weight-bold;
+  color: $color-primary-900;
   text-align: center;
 }
 
 .nameCell {
-  font-weight: $font-weight-medium;
-  color: $color-gray-800;
-  
+  font-weight: $font-weight-semibold;
+  color: $color-black;
+
   small {
-    color: $color-gray-500;
-    font-weight: normal;
+    color: $color-primary-800;
+    font-weight: $font-weight-medium;
+    font-family: $font-family-mono;
   }
 }
 
-/* Actions Column */
+/* Row Action Buttons */
 .actionButtons {
   @include flex(row, center, center, $spacing-2);
 }
 
-.detailsBtn, .editBtn, .deleteBtn {
+.detailsBtn,
+.editBtn,
+.deleteBtn {
   @include flex-center;
   width: 34px;
   height: 34px;
-  border: none;
   border-radius: $radius-md;
   cursor: pointer;
-  transition: all $transition-base;
-  
+  transition: all $transition-fast;
+
   svg {
     font-size: $font-sm;
   }
 }
 
 .detailsBtn {
-  background: rgba($color-info, 0.1);
-  color: $color-info;
-  
+  background: $color-primary-50;
+  color: $color-primary-800;
+  border: 1px solid $color-primary-300;
+
   &:hover {
-    background: $color-info;
+    background: $color-primary-800;
     color: $color-white;
     transform: translateY(-1px);
   }
 }
 
 .editBtn {
-  background: rgba($color-warning, 0.1);
-  color: $color-warning;
-  
+  background: $gold-50;
+  color: $gold-600;
+  border: 1px solid $gold-500;
+
   &:hover {
-    background: $color-warning;
-    color: $color-white;
+    background: $gold-500;
+    color: $color-black;
     transform: translateY(-1px);
   }
 }
 
 .deleteBtn {
-  background: rgba($color-error, 0.1);
+  background: rgba($color-error, 0.08);
   color: $color-error;
-  
+  border: 1px solid rgba($color-error, 0.3);
+
   &:hover {
     background: $color-error;
     color: $color-white;
@@ -419,295 +474,116 @@
   }
 }
 
-/* Empty State & Loading */
+/* ============ EMPTY & LOADING STATES ============ */
 .emptyState {
   @include flex(column, center, center, $spacing-3);
   padding: $spacing-12;
   text-align: center;
-  
+
   svg {
-    font-size: 4rem;
-    color: $color-gray-300;
+    font-size: 3.5rem;
+    color: $gold-500;
   }
-  
+
   p {
     font-size: $font-md;
-    color: $color-gray-500;
+    font-weight: $font-weight-semibold;
+    color: $color-gray-800;
     margin: 0;
   }
 }
 
 .emptyHint {
   font-size: $font-sm !important;
-  color: $color-gray-400 !important;
+  font-weight: $font-weight-normal !important;
+  color: $color-gray-500 !important;
 }
 
 .loading {
   @include flex-center;
   padding: $spacing-12;
   font-size: $font-md;
-  color: $color-gray-500;
+  font-weight: $font-weight-semibold;
+  color: $color-primary-800;
 }
 
-/* ========== STUDENT DETAILS MODAL ========== */
+/* ============ PREMIUM GOLDEN-GREEN STUDENT DETAILS MODAL ============ */
 .modalOverlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba($color-gray-900, 0.6);
-  backdrop-filter: blur(4px);
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  inset: 0;
+  background: rgba($color-black, 0.78);
+  backdrop-filter: blur(6px);
+  z-index: $z-index-modal;
+  @include flex-center;
   padding: $spacing-4;
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeIn 0.25s ease-out;
 }
 
 .modalContent {
   background: $color-white;
   border-radius: $radius-xl;
   width: 100%;
-  max-width: 650px;
+  max-width: 600px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 20px 40px rgba($color-black, 0.2);
-  position: relative;
-  animation: slideUp 0.3s ease-out;
+  box-shadow:
+    0 25px 50px -12px rgba($color-black, 0.55),
+    0 0 0 2px $gold-500;
+  animation: scaleUp 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .modalHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  background: linear-gradient(
+    135deg,
+    $color-primary-950 0%,
+    $color-primary-800 100%
+  );
   padding: $spacing-4 $spacing-5;
-  border-bottom: 2px solid $color-primary-100;
-  background: $color-gray-50;
+  @include flex-between;
+  border-bottom: 3px solid $gold-500;
   position: sticky;
   top: 0;
   z-index: 10;
 
-  h2 {
-    margin: 0;
-    font-size: $font-lg;
-    color: $color-primary-900;
-    font-weight: $font-weight-bold;
-  }
-}
-
-.closeBtn {
-  background: transparent;
-  border: none;
-  font-size: 2rem;
-  line-height: 1;
-  color: $color-gray-500;
-  cursor: pointer;
-  transition: color $transition-base;
-
-  &:hover {
-    color: $color-error;
-  }
-}
-
-.modalBody {
-  padding: $spacing-5;
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-6;
-}
-
-.modalImageSection {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: $spacing-2;
-
-  h3 {
-    margin: 0;
-    font-size: $font-xl;
-    color: $color-gray-800;
-  }
-}
-
-.modalImage {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid $color-primary-500;
-  box-shadow: 0 4px 12px rgba($color-primary-600, 0.2);
-}
-
-.modalId {
-  background: rgba($color-primary-100, 0.5);
-  color: $color-primary-700;
-  padding: 2px 12px;
-  border-radius: $radius-full;
-  font-size: $font-sm;
-  font-weight: $font-weight-semibold;
-}
-
-.modalDetailsGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: $spacing-3;
-
-  @include respond-to('sm') {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.detailItem {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: $spacing-3;
-  background: $color-gray-50;
-  border-radius: $radius-md;
-  border: 1px solid $color-gray-200;
-}
-
-.detailLabel {
-  font-size: $font-xs;
-  color: $color-gray-500;
-  font-weight: $font-weight-medium;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.detailValue {
-  font-size: $font-sm;
-  color: $color-gray-800;
-  font-weight: $font-weight-semibold;
-  word-break: break-word;
-}
-
-/* Animations */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slideUp {
-  from { transform: translateY(20px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
-/* Dark Theme Support */
-[data-theme="dark"] {
-  .modalContent {
-    background: $color-gray-800;
-  }
-  
-  .modalHeader {
-    background: $color-gray-700;
-    border-bottom-color: $color-gray-600;
-    
-    h2 {
-      color: $color-gray-100;
-    }
-  }
-
-  .modalImageSection h3 {
-    color: $color-gray-100;
-  }
-
-  .detailItem {
-    background: $color-gray-700;
-    border-color: $color-gray-600;
-  }
-
-  .detailValue {
-    color: $color-gray-200;
-  }
-}
-/* ========== PREMIUM GOLDEN-GREEN MODAL ========== */
-.modalOverlay {
-  position: fixed;
-  inset: 0;
-  background: rgba($color-gray-900, 0.8);
-  backdrop-filter: blur(8px);
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: $spacing-4;
-  animation: fadeIn 0.3s ease-out;
-}
-
-.modalContent {
-  background: $color-white;
-  border-radius: $radius-xl;
-  width: 100%;
-  max-width: 580px;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 
-    0 25px 50px -12px rgba($color-black, 0.5),
-    0 0 0 2px #d4af37; /* Golden outline */
-  animation: scaleUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  overflow: hidden; /* Ensures header gradient stays inside radius */
-}
-
-/* Header */
-.modalHeader {
-  background: linear-gradient(135deg, #064e3b 0%, #15803d 100%); /* Deep Green */
-  padding: $spacing-4 $spacing-5;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 3px solid #d4af37; /* Gold Border */
-
   .headerTitle {
-    color: #fef08a; /* Soft Yellow */
+    color: $gold-200;
     font-size: $font-md;
     font-weight: $font-weight-bold;
-    display: flex;
-    align-items: center;
-    gap: $spacing-2;
-    text-shadow: 0 2px 4px rgba($color-black, 0.3);
+    @include flex(row, flex-start, center, $spacing-2);
+    text-shadow: 0 2px 4px rgba($color-black, 0.35);
   }
 }
 
 .closeBtn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: #fef08a;
+  background: rgba($color-white, 0.12);
+  border: 1px solid rgba($gold-200, 0.45);
+  color: $gold-200;
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   line-height: 1;
   cursor: pointer;
   transition: all $transition-base;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  @include flex-center;
 
   &:hover {
-    background: #dc2626; /* Red on hover */
-    border-color: #dc2626;
-    color: white;
+    background: $color-error;
+    border-color: $color-error;
+    color: $color-white;
     transform: rotate(90deg);
   }
 }
 
-/* Hero Section (Image & Name) */
 .modalHero {
   background: linear-gradient(
     135deg,
-    rgba(253, 224, 71, 0.15) 0%, /* Soft Yellow */
-    rgba(21, 128, 61, 0.05) 100% /* Soft Green */
+    $gold-50 0%,
+    $color-primary-50 100%
   );
   padding: $spacing-5;
-  display: flex;
-  align-items: center;
-  gap: $spacing-4;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
-  flex-wrap: wrap;
+  @include flex(row, flex-start, center, $spacing-4, wrap);
+  border-bottom: 1.5px solid rgba($gold-500, 0.4);
 
   @include respond-to("sm") {
     flex-wrap: nowrap;
@@ -715,15 +591,14 @@
 }
 
 .imageFrame {
-  position: relative;
   padding: 4px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #d4af37, #15803d); /* Gold to Green Ring */
+  background: linear-gradient(135deg, $gold-500, $color-primary-800);
   flex-shrink: 0;
 
   img {
-    width: 80px;
-    height: 80px;
+    width: 82px;
+    height: 82px;
     border-radius: 50%;
     object-fit: cover;
     border: 3px solid $color-white;
@@ -740,18 +615,15 @@
   }
 
   h2 {
-    margin: 0 0 $spacing-2 0;
+    margin: 0 0 $spacing-2;
     font-size: $font-xl;
-    color: $color-gray-900;
+    color: $color-black;
     font-weight: $font-weight-bold;
   }
 }
 
 .badgeRow {
-  display: flex;
-  gap: $spacing-2;
-  justify-content: center;
-  flex-wrap: wrap;
+  @include flex(row, center, center, $spacing-2, wrap);
 
   @include respond-to("sm") {
     justify-content: flex-start;
@@ -759,35 +631,32 @@
 }
 
 .idBadge {
-  background: #d4af37;
-  color: $color-gray-900;
-  padding: 2px 10px;
+  background: linear-gradient(135deg, $gold-200, $gold-500);
+  color: $color-black;
+  padding: 3px 12px;
   border-radius: $radius-full;
   font-size: $font-xs;
   font-weight: $font-weight-bold;
-  box-shadow: 0 2px 4px rgba(212, 175, 55, 0.4);
+  box-shadow: 0 2px 4px rgba($color-black, 0.15);
 }
 
 .classBadge {
-  background: #15803d;
-  color: white;
-  padding: 2px 10px;
+  background: $color-primary-800;
+  color: $color-white;
+  padding: 3px 12px;
   border-radius: $radius-full;
   font-size: $font-xs;
   font-weight: $font-weight-semibold;
-  box-shadow: 0 2px 4px rgba(21, 128, 61, 0.4);
+  border: 1px solid $gold-400;
 }
 
-/* Details Grid */
 .modalBody {
   padding: $spacing-5;
   background: $color-white;
 }
 
 .detailsGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: $spacing-3;
+  @include grid(1fr, unset, $spacing-3);
 
   @include respond-to("sm") {
     grid-template-columns: repeat(2, 1fr);
@@ -795,26 +664,25 @@
 }
 
 .detailCard {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  @include flex(column, flex-start, flex-start, $spacing-1);
   padding: $spacing-3;
-  background: #fefce8; /* Very soft yellow background */
+  background: $gold-50;
   border-radius: $radius-md;
-  border: 1px solid #fef08a;
-  border-left: 4px solid #d4af37; /* Gold Accent */
+  border: 1px solid $gold-200;
+  border-left: 4px solid $gold-500;
   transition: all $transition-base;
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.15);
-    border-color: #15803d; /* Green hover border */
+    box-shadow: 0 4px 12px rgba($color-primary-900, 0.12);
+    border-color: $color-primary-700;
+    border-left-color: $color-primary-800;
   }
 }
 
 .detailLabel {
   font-size: 11px;
-  color: #15803d; /* Green text for label */
+  color: $color-primary-800;
   font-weight: $font-weight-bold;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -822,66 +690,387 @@
 
 .detailValue {
   font-size: $font-sm;
-  color: $color-gray-900;
+  color: $color-black;
   font-weight: $font-weight-semibold;
   word-break: break-word;
 }
 
-/* Animations */
+/* ============ DYNAMIC MARKSHEET / CUSTOM COLUMN BUILDER ============ */
+.dynamicSection {
+  background: $color-white;
+  border-radius: $radius-xl;
+  border: 2px solid $gold-500;
+  box-shadow:
+    0 12px 32px -6px rgba($color-primary-950, 0.16),
+    0 4px 12px rgba($color-black, 0.06);
+  overflow: hidden;
+  margin-top: $spacing-6;
+}
+
+.dynamicHeader {
+  background: linear-gradient(
+    135deg,
+    $color-primary-950 0%,
+    $color-primary-900 60%,
+    $color-black 100%
+  );
+  padding: $spacing-4 $spacing-5;
+  border-bottom: 3px solid $gold-500;
+  @include flex(row, space-between, center, $spacing-3, wrap);
+
+  h3 {
+    margin: 0;
+    font-size: $font-md;
+    font-weight: $font-weight-bold;
+    color: $gold-200;
+    @include flex(row, flex-start, center, $spacing-2);
+  }
+}
+
+.dynamicBody {
+  padding: $spacing-5;
+  @include flex(column, flex-start, stretch, $spacing-4);
+}
+
+.dynamicControlsGrid {
+  @include grid(1fr, unset, $spacing-4);
+
+  @include respond-to("md") {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.orientationToggle {
+  @include flex(row, flex-start, stretch, $spacing-2);
+  background: $color-gray-100;
+  padding: $spacing-1;
+  border-radius: $radius-md;
+  border: 1px solid $color-gray-300;
+}
+
+.orientBtn {
+  flex: 1;
+  padding: $spacing-2 $spacing-3;
+  border: none;
+  border-radius: $radius-sm;
+  font-size: $font-xs;
+  font-weight: $font-weight-semibold;
+  background: transparent;
+  color: $color-gray-700;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover {
+    color: $color-black;
+  }
+}
+
+.orientActive {
+  background: linear-gradient(135deg, $color-primary-800, $color-primary-950);
+  color: $gold-200 !important;
+  box-shadow: 0 2px 6px rgba($color-black, 0.25);
+}
+
+.columnBuilderBox {
+  background: linear-gradient(135deg, $color-primary-50 0%, $gold-50 100%);
+  border: 1.5px solid rgba($gold-500, 0.5);
+  border-radius: $radius-lg;
+  padding: $spacing-4;
+  @include flex(column, flex-start, stretch, $spacing-3);
+}
+
+.columnBuilderTop {
+  @include flex(row, space-between, center, $spacing-3, wrap);
+}
+
+.builderLabel {
+  font-size: $font-sm;
+  font-weight: $font-weight-bold;
+  color: $color-primary-950;
+}
+
+.addColForm {
+  @include flex(row, flex-start, center, $spacing-2);
+  flex: 1;
+  min-width: 260px;
+  max-width: 440px;
+}
+
+.addColBtn {
+  background: linear-gradient(135deg, $color-primary-800, $color-primary-950);
+  color: $gold-200;
+  border: 1px solid $gold-500;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba($color-primary-900, 0.3);
+  }
+}
+
+.presetChips {
+  @include flex(row, flex-start, center, $spacing-2, wrap);
+}
+
+.presetHint {
+  font-size: $font-xs;
+  font-weight: $font-weight-bold;
+  color: $color-gray-700;
+}
+
+.presetChip {
+  background: $color-white;
+  color: $color-primary-900;
+  border: 1px solid $color-primary-400;
+  border-radius: $radius-full;
+  padding: 4px 12px;
+  font-size: $font-xs;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: linear-gradient(135deg, $gold-200, $gold-500);
+    border-color: $color-black;
+    color: $color-black;
+  }
+}
+
+.dynamicTableWrapper {
+  overflow-x: auto;
+  border: 1.5px solid $color-primary-800;
+  border-radius: $radius-md;
+}
+.tablesStack {
+  @include flex(column, flex-start, stretch, $spacing-5);
+  padding: $spacing-4;
+}
+
+.toggleTableBtn {
+  @include flex(row, center, center, $spacing-2);
+  padding: $spacing-2 $spacing-3;
+  border-radius: $radius-md;
+  font-size: $font-xs;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  background: $color-white;
+  color: $color-gray-900;
+  border: 1.5px solid $color-gray-300;
+  transition: all $transition-fast;
+  @include focus-ring;
+
+  &:hover {
+    background: $gold-50;
+    border-color: $gold-500;
+  }
+}
+
+.toggleActive {
+  background: linear-gradient(135deg, $color-primary-800, $color-primary-950);
+  color: $gold-200;
+  border-color: $gold-500;
+
+  &:hover {
+    background: linear-gradient(135deg, $color-primary-700, $color-primary-900);
+    color: $color-white;
+  }
+}
+
+.hideIconBtn {
+  @include flex-center;
+  width: 36px;
+  height: 36px;
+  border-radius: $radius-md;
+  background: rgba($color-white, 0.12);
+  color: $gold-200;
+  border: 1px solid rgba($gold-200, 0.5);
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $color-error;
+    border-color: $color-error;
+    color: $color-white;
+  }
+}
+
+.dynamicTable {
+  width: 100%;
+  border-collapse: collapse;
+.emptyBoxCell {
+  height: 36px;
+  min-width: 110px;
+  background-color: $color-white;
+}
+  th,
+  td {
+    border: 1px solid $color-gray-300;
+    padding: $spacing-2 $spacing-3;
+    font-size: $font-sm;
+    vertical-align: middle;
+  }
+
+  thead th {
+    background: linear-gradient(
+      180deg,
+      $color-primary-900 0%,
+      $color-primary-950 100%
+    );
+    color: $color-white;
+    font-weight: $font-weight-bold;
+    text-align: center;
+  }
+
+  tbody tr:nth-child(even) {
+    background-color: $color-primary-50;
+  }
+
+  tbody tr:hover {
+    background-color: $gold-50;
+  }
+}
+
+.fixedColRoll {
+  width: 85px;
+  min-width: 85px;
+  text-align: center !important;
+  font-weight: $font-weight-bold;
+  color: $color-primary-950;
+  background-color: rgba($gold-100, 0.45);
+}
+
+thead .fixedColRoll,
+thead .fixedColName {
+  background: $color-black !important;
+  color: $gold-200 !important;
+}
+
+.fixedColName {
+  min-width: 210px;
+  text-align: left !important;
+  font-weight: $font-weight-semibold;
+  color: $color-black;
+  background-color: rgba($gold-50, 0.55);
+}
+
+.dynamicTh {
+  min-width: 140px;
+}
+
+.thEditGroup {
+  @include flex(row, space-between, center, $spacing-1);
+}
+
+.thInput {
+  width: 100%;
+  background: rgba($color-white, 0.12);
+  border: 1px solid rgba($gold-200, 0.5);
+  border-radius: $radius-sm;
+  padding: 4px 8px;
+  color: $color-white;
+  font-size: $font-xs;
+  font-weight: $font-weight-bold;
+  text-align: center;
+
+  &:focus {
+    outline: none;
+    background: $color-white;
+    color: $color-black;
+    border-color: $gold-400;
+  }
+}
+
+.removeColBtn {
+  background: rgba($color-error, 0.25);
+  border: 1px solid rgba($color-error, 0.6);
+  color: $color-white;
+  width: 24px;
+  height: 24px;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  flex-shrink: 0;
+  @include flex-center;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $color-error;
+  }
+}
+
+.dynamicTd {
+  padding: $spacing-1 $spacing-2 !important;
+}
+
+.cellInput {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid $color-gray-300;
+  border-radius: $radius-sm;
+  font-size: $font-sm;
+  text-align: center;
+  color: $color-black;
+  background: $color-white;
+  transition: border-color $transition-fast;
+
+  &:focus {
+    outline: none;
+    border-color: $color-primary-700;
+    background: $gold-50;
+  }
+}
+
+.dynamicFooter {
+  @include flex(row, space-between, center, $spacing-3, wrap);
+  padding-top: $spacing-3;
+  border-top: 1.5px solid rgba($gold-500, 0.4);
+}
+
+.dynamicFooterRight {
+  @include flex(row, flex-end, center, $spacing-3, wrap);
+}
+
+.orientationBadge {
+  font-size: $font-xs;
+  font-weight: $font-weight-bold;
+  color: $color-primary-900;
+  background: $gold-100;
+  border: 1px solid $gold-500;
+  padding: 4px 12px;
+  border-radius: $radius-full;
+}
+
+/* ============ ANIMATIONS ============ */
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes scaleUp {
-  from { transform: scale(0.95) translateY(15px); opacity: 0; }
-  to { transform: scale(1) translateY(0); opacity: 1; }
+  from {
+    transform: scale(0.95) translateY(14px);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
 }
 
-/* Dark Theme Overrides */
+/* ============ DARK THEME SUPPORT ============ */
 [data-theme="dark"] {
-  .modalContent {
-    background: $color-gray-800;
-  }
-
-  .modalHero {
-    background: linear-gradient(135deg, rgba(253, 224, 71, 0.05) 0%, rgba(21, 128, 61, 0.2) 100%);
-  }
-
-  .heroInfo h2 {
+  .studentListPage {
     color: $color-gray-100;
   }
 
-  .modalBody {
-    background: $color-gray-800;
-  }
-
-  .detailCard {
-    background: $color-gray-900;
-    border-color: $color-gray-700;
-    border-left-color: #d4af37;
-
-    &:hover {
-      border-color: #15803d;
-    }
-  }
-
-  .detailLabel {
-    color: #fef08a; /* Yellow labels in dark mode */
-  }
-
-  .detailValue {
-    color: $color-gray-200;
-  }
-}
-
-/* ============ DARK THEME ============ */
-[data-theme="dark"] {
   .heroTitle {
     background: linear-gradient(
       135deg,
       $color-primary-300 0%,
-      $color-primary-400 100%
+      $gold-200 100%
     );
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -893,80 +1082,117 @@
   }
 
   .filterCard,
-  .resultsSection {
-    background: $color-gray-800;
-    border-color: $color-gray-700;
+  .resultsSection,
+  .dynamicSection,
+  .modalContent,
+  .modalBody {
+    background: $color-gray-900;
+    border-color: rgba($gold-500, 0.45);
   }
 
-  .filterTitle,
-  .resultsHeader h3 {
-    color: $color-gray-100;
-    border-bottom-color: $color-gray-700;
+  .filterTitle {
+    color: $gold-200;
   }
 
   .filterGroup label {
-    color: $color-gray-300;
+    color: $color-gray-200;
   }
 
   .filterSelect,
-  .filterInput {
-    background: $color-gray-700;
+  .filterInput,
+  .cellInput {
+    background-color: $color-gray-800;
     border-color: $color-gray-600;
-    color: $color-gray-100;
-
-    &::placeholder {
-      color: $color-gray-500;
-    }
-
-    &:hover {
-      background: $color-gray-600;
-    }
+    color: $color-white;
 
     &:focus {
-      background: $color-gray-600;
+      border-color: $gold-400;
+      background-color: $color-gray-800;
     }
   }
 
   .clearBtn {
-    background: $color-gray-700;
-    color: $color-gray-300;
+    background: $color-gray-800;
+    color: $color-gray-200;
     border-color: $color-gray-600;
 
     &:hover:not(:disabled) {
-      background: $color-gray-600;
+      border-color: $gold-400;
+      color: $gold-200;
     }
-  }
-
-  .resultsHeader {
-    background: $color-gray-700;
-    border-bottom-color: $color-gray-600;
-  }
-
-  .resultCount {
-    background: $color-gray-600;
-    color: $color-gray-300;
   }
 
   .studentTable {
-    thead th {
-      background: $color-gray-700;
-      color: $color-gray-300;
-      border-bottom-color: $color-gray-600;
-    }
-    
-    tbody tr {
-      border-bottom-color: $color-gray-700;
-      &:hover {
-        background: rgba($color-primary-900, 0.3);
+    thead {
+      background: $color-gray-800;
+
+      th {
+        color: $gold-200;
       }
     }
 
-    tbody td {
-      color: $color-gray-300;
+    tbody {
+      tr {
+        border-bottom-color: $color-gray-800;
+
+        &:nth-child(even) {
+          background-color: rgba($color-primary-950, 0.35);
+        }
+
+        &:hover {
+          background-color: rgba($gold-500, 0.12);
+        }
+      }
+
+      td {
+        color: $color-gray-200;
+      }
     }
   }
-  
+
+  .rollCell {
+    color: $color-primary-300;
+  }
+
   .nameCell {
-    color: $color-gray-100;
+    color: $color-white;
+
+    small {
+      color: $gold-200;
+    }
+  }
+
+  .modalHero,
+  .columnBuilderBox {
+    background: linear-gradient(
+      135deg,
+      rgba($color-primary-950, 0.9) 0%,
+      rgba($color-gray-900, 0.95) 100%
+    );
+  }
+
+  .heroInfo h2,
+  .builderLabel {
+    color: $color-white;
+  }
+
+  .detailCard {
+    background: $color-gray-800;
+    border-color: $color-gray-700;
+    border-left-color: $gold-500;
+  }
+
+  .detailLabel {
+    color: $gold-200;
+  }
+
+  .detailValue {
+    color: $color-white;
+  }
+
+  .fixedColRoll,
+  .fixedColName {
+    background-color: rgba($color-primary-950, 0.55);
+    color: $color-white;
   }
 }
