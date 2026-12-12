@@ -1039,6 +1039,124 @@ thead .fixedColName {
   border-radius: $radius-full;
 }
 
+
+
+/* ========== MODAL OVERLAY & CONTENT ========== */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 99999; /* ✅ সাইডবারের উপরে রাখার জন্য */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modalContent {
+  background: $color-white;
+  border-radius: $radius-xl;
+  width: 100%;
+  max-width: 800px;
+  max-height: 90vh; /* ✅ পুরো স্ক্রিনের ৯০% এর বেশি হবে না */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* ✅ ভেতরে স্ক্রল হবে */
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* ✅ হেডার ফিক্সড থাকবে */
+.modalHeader {
+  flex-shrink: 0;
+  /* আপনার আগের হেডার স্টাইল এখানে থাকবে */
+}
+
+/* ✅ ফর্মকে ফ্লেক্স করা হলো, যাতে স্ক্রলবার কাজ করে */
+.modalForm {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0; /* ফ্লেক্স চাইল্ডের স্ক্রলিং ঠিক রাখার জন্য জরুরি */
+}
+
+/* ✅ স্ক্রলেবল বডি */
+.modalBodyScrollable {
+  padding: 20px 25px;
+  overflow-y: auto;
+  flex: 1;
+
+  /* সুন্দর স্ক্রলবার */
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+}
+
+/* ✅ ফুটার ফিক্সড থাকবে */
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 15px 25px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+  flex-shrink: 0;
+}
+
+.cancelBtn, .saveBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.cancelBtn {
+  background: #e2e8f0;
+  color: #475569;
+  
+  &:hover {
+    background: #cbd5e1;
+  }
+}
+
+.saveBtn {
+  background: linear-gradient(135deg, #166534, #15803d);
+  color: white;
+  box-shadow: 0 4px 10px rgba(22, 101, 52, 0.2);
+  
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(22, 101, 52, 0.3);
+  }
+  
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
 /* ============ ANIMATIONS ============ */
 @keyframes fadeIn {
   from {

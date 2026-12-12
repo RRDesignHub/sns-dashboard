@@ -2,7 +2,6 @@ import React, { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FaInfoCircle } from "react-icons/fa";
 import Swal from "sweetalert2";
-import { useNavigate } from "react-router-dom";
 
 import { useAxiosSecure } from "../../../hooks/useAxiosSecure";
 import styles from "../../../styles/DashboardPages/AllStudents.module.scss";
@@ -20,6 +19,7 @@ import StudentDetailsModal from "../../../components/DashboardComponents/AllStud
 import { printStudentList } from "../../../components/DashboardComponents/AllStudentPageComponents/printStudentList";
 import { sortStudentsByRoll } from "../../../components/DashboardComponents/AllStudentPageComponents/studentPrint.utils";
 import DynamicColumnTable from "../../../components/DashboardComponents/AllStudentPageComponents/DynamicColumnTable";
+import StudentUpdateModal from "../../../components/DashboardComponents/AllStudentPageComponents/StudentUpdateModal";
 
 const CLASSES: ClassOption[] = [
   { id: "Play", name: "Play" },
@@ -35,10 +35,14 @@ const CLASSES: ClassOption[] = [
   { id: "9", name: "Class 9" },
   { id: "10", name: "Class 10" },
 ];
+const GROUPS = [
+  { id: "Science", name: "বিজ্ঞান" },
+  { id: "Commerce", name: "ব্যবসায় শিক্ষা" },
+  { id: "Humanities", name: "মানবিক" },
+];
 const AllStudents: React.FC = () => {
   const axiosSecure = useAxiosSecure();
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
   const currentYear = new Date().getFullYear();
   const academicYears = useMemo(
@@ -49,10 +53,14 @@ const AllStudents: React.FC = () => {
   const [filters, setFilters] = useState<Filters>({
     className: "",
     session: currentYear.toString(),
+    groupName: "all",
     gender: "all",
     religion: "all",
     searchQuery: "",
   });
+
+  // ✅ কোন স্টুডেন্টকে এডিট করা হচ্ছে তা ধরে রাখার জন্য
+  const [editingStudent, setEditingStudent] = useState<Student | null>(null);
 
   const [searchParams, setSearchParams] = useState<Filters | null>(null);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
@@ -94,6 +102,7 @@ const AllStudents: React.FC = () => {
     setFilters({
       className: "",
       session: currentYear.toString(),
+      groupName: "",
       gender: "all",
       religion: "all",
       searchQuery: "",
@@ -136,8 +145,9 @@ const AllStudents: React.FC = () => {
     });
   };
 
-  const handleEdit = (studentID: string) => {
-    navigate(`/dashboard/update-student/${studentID}`);
+  // ✅ handleEdit আপডেট students data
+  const handleEdit = (student: Student) => {
+    setEditingStudent(student);
   };
 
   const handlePrint = () => {
@@ -151,16 +161,15 @@ const AllStudents: React.FC = () => {
   return (
     <div className={styles.studentListPage}>
       <StudentsPageHeader />
-
       <StudentFilters
         filters={filters}
         setFilters={setFilters}
         classes={CLASSES}
         academicYears={academicYears}
+        groups={GROUPS}
         onSearch={handleSearch}
         onReset={handleRemoveFilters}
       />
-
       {searchParams && (
         <section className={styles.resultsSection}>
           <StudentsResultsHeader
@@ -218,11 +227,17 @@ const AllStudents: React.FC = () => {
           )}
         </section>
       )}
-
       <StudentDetailsModal
         student={selectedStudent}
         onClose={() => setSelectedStudent(null)}
       />
+      {/* // ৪. update student মডাল রেন্ডার */}
+      {editingStudent && (
+        <StudentUpdateModal
+          student={editingStudent}
+          onClose={() => setEditingStudent(null)}
+        />
+      )}
     </div>
   );
 };

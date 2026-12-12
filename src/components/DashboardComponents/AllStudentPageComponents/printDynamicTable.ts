@@ -70,7 +70,7 @@ export const printDynamicTable = ({
           font-family: 'Nikosh', 'Siyam Rupali', Arial, sans-serif;
           background: #ffffff;
           color: #000000;
-          padding: ${isPortrait ? "10px" : "14px"};
+          padding: ${isPortrait ? "11px" : "14px"};
           position: relative;
         }
 
@@ -116,11 +116,15 @@ export const printDynamicTable = ({
 
         .meta-bar {
           text-align: center;
-          font-size: 13px;
-          font-weight: bold;
+          font-size: 12px;
+          font-weight: semi-bold;
           margin-bottom: 10px;
-          color: #000000;
+          color: #000000e7;
         }
+          .meta-bar h3{
+          font-size: 15px;
+          font-weight: bold;
+          }
 
         table {
           width: 100%;
@@ -189,7 +193,8 @@ export const printDynamicTable = ({
       </div>
 
       <div class="meta-bar">
-        ${sheetTitle} | শ্রেণি: ${className} | শিক্ষাবর্ষ: ${session} | মোট শিক্ষার্থী: ${students.length} জন
+        শ্রেণি: ${className} | শিক্ষাবর্ষ: ${session} | মোট শিক্ষার্থী: ${students.length} জন
+        <h3>${sheetTitle}</h3>
       </div>
 
       <table>

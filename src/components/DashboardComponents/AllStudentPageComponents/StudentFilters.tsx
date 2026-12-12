@@ -20,6 +20,7 @@ interface StudentFiltersProps {
   setFilters: React.Dispatch<React.SetStateAction<Filters>>;
   classes: ClassOption[];
   academicYears: string[];
+  groups: { id: string; name: string }[];
   onSearch: () => void;
   onReset: () => void;
 }
@@ -29,6 +30,7 @@ const StudentFilters: React.FC<StudentFiltersProps> = ({
   setFilters,
   classes,
   academicYears,
+  groups,
   onSearch,
   onReset,
 }) => {
@@ -65,6 +67,27 @@ const StudentFilters: React.FC<StudentFiltersProps> = ({
               ))}
             </select>
           </div>
+
+          {/* group name filter for class 9-10 */}
+          {(filters.className === "9" || filters.className === "10") && (
+            <div className={styles.filterGroup}>
+              <label>
+                <FaUser /> বিভাগ (গ্রুপ)
+              </label>
+              <select
+                value={filters.groupName}
+                onChange={(e) => updateFilter("groupName", e.target.value)}
+                className={styles.filterSelect}
+              >
+                <option value="">-- সব বিভাগ --</option>
+                {groups.map((grp) => (
+                  <option key={grp.id} value={grp.id}>
+                    {grp.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className={styles.filterGroup}>
             <label>

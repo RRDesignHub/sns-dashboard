@@ -6,7 +6,7 @@ import StudentTableRow from "./StudentTableRow";
 interface StudentsTableProps {
   students: Student[];
   onViewDetails: (student: Student) => void;
-  onEdit: (studentID: string) => void;
+  onEdit: (student: Student) => void;
   onDelete: (student: Student) => void;
 }
 

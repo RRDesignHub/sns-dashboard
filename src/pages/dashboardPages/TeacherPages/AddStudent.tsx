@@ -42,7 +42,6 @@ const GROUPS = [
   { value: "Science", label: "বিজ্ঞান" },
   { value: "Commerce", label: "বাণিজ্য" },
   { value: "Humanities", label: "মানবিক" },
-  { value: "Vocational", label: "কারিগরি" },
 ];
 
 const SECTIONS = ["A", "B", "C", "D", "E"];

@@ -7,7 +7,7 @@ import type { Student } from "../../../types/StudentDataTypes";
 interface StudentTableRowProps {
   student: Student;
   onViewDetails: (student: Student) => void;
-  onEdit: (studentID: string) => void;
+  onEdit: (student: Student) => void;
   onDelete: (student: Student) => void;
 }
 
@@ -53,7 +53,7 @@ const StudentTableRow: React.FC<StudentTableRowProps> = ({
             type="button"
             className={styles.editBtn}
             title="তথ্য আপডেট করুন"
-            onClick={() => onEdit(student.studentID)}
+            onClick={() => onEdit(student)}
           >
             <FaEdit />
           </button>

@@ -26,6 +26,7 @@ export interface Student {
   className: string;
   classRoll: string;
   groupName?: string;
+  sectionName?: string;
   dateOfBirth: string;
   mobileNo: number;
   gender: string;
@@ -42,6 +43,7 @@ export interface Student {
 export interface StudentFilters {
   className: string;
   session: string;
+  groupName: string;
   gender: string;
   religion: string;
   searchQuery: string;
