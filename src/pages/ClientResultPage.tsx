@@ -33,12 +33,7 @@ const ClientResultPage = () => {
     { label: "পঞ্চম শ্রেণি", value: "5" },
   ];
 
-  const exams = [
-    "1st Semester",
-    "2nd Semester",
-    "3rd Semester",
-    "4th Semester",
-  ];
+  const exams = ["1st Semester", "2nd Semester", "3rd Semester"];
 
   const handleSearch = async () => {
     if (!className) {
