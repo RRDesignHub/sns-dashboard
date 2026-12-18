@@ -17,6 +17,7 @@ import RegularResultTable from "../../../components/DashboardComponents/ResultAl
 import AggregateResultTable from "../../../components/DashboardComponents/ResultAllComponents/AggregateResultTable";
 import {
   generateSingleAggregateHTML,
+  generateAllAggregateHTML,
   getPrintHTML,
 } from "../../../components/DashboardComponents/ResultAllComponents/PrintUtilities";
 
@@ -181,22 +182,36 @@ const ClassBasedResults: React.FC = () => {
     }
   };
 
+  // all students results marksheet table
   const handleExportPDF = () => {
     if (viewMode === "aggregate") {
-      Swal.fire(
-        "আসছে",
-        "সব শিক্ষার্থীর সামগ্রিক ফলাফল প্রিন্টের জন্য আলাদা বাটন ব্যবহার করুন।",
-        "info",
-      );
-      return;
-    }
-    if (results.length) {
+      if (aggregateResults.length === 0) {
+        Swal.fire("সতর্কতা!", "প্রিন্ট করার জন্য কোনো ফলাফল নেই।", "warning");
+        return;
+      }
+
       const printWindow = window.open("", "_blank");
       if (printWindow) {
-        printWindow.document.write(getClassPrintHTML(results, filters));
+        printWindow.document.write(
+          generateAllAggregateHTML(aggregateResults, filters),
+        );
         printWindow.document.close();
         printWindow.onload = () => printWindow.print();
       }
+      return;
+    }
+
+    // ✅ রেগুলার ভিউ হলে আগের মতোই ক্লাস রেজাল্ট প্রিন্ট হবে
+    if (results.length === 0) {
+      Swal.fire("সতর্কতা!", "প্রিন্ট করার জন্য কোনো ফলাফল নেই।", "warning");
+      return;
+    }
+
+    const printWindow = window.open("", "_blank");
+    if (printWindow) {
+      printWindow.document.write(getClassPrintHTML(results, filters));
+      printWindow.document.close();
+      printWindow.onload = () => printWindow.print();
     }
   };
 

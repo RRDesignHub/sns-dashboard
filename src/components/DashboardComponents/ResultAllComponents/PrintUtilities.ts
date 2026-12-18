@@ -109,10 +109,10 @@ export const generateSingleAggregateHTML = (agg: any, academicYear: string) => {
           gap: 15px; border-bottom: 2px solid #166534;
           padding-bottom: 10px; margin-bottom: 15px;
         }
-        .header-logo { height: 60px; }
+        .header-logo { height: 65px; }
         .header-text { text-align: center; }
-        .header-text h1 { font-size: 20px; font-weight: bold; color: #166534; }
-        .header-text p { font-size: 12px; color: #555; margin-top: 2px; }
+        .header-text h1 { font-size: 28px; font-weight: bold; color: #166534; }
+        .header-text p { font-size: 16px; color: #555; margin-top: 2px; }
         
         .info-grid {
           display: flex; justify-content: space-between;
@@ -248,7 +248,7 @@ export const generateAllAggregateHTML = (aggregates: any[], filters: any) => {
         @page { size: A4 portrait; margin: 10mm; }
         body { font-family: 'Nikosh', Arial, sans-serif; padding: 10px; color: #000; }
         .header { text-align: center; border-bottom: 2px solid #166534; padding-bottom: 10px; margin-bottom: 15px; }
-        .header h2 { margin: 0; color: #166534; }
+        .header h2 { margin: 0; font-size: 26px; color: #166534; }
         .header p { margin: 5px 0 0; font-size: 14px; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         th, td { border: 1px solid #000; padding: 8px; text-align: center; font-size: 13px; }
@@ -263,7 +263,7 @@ export const generateAllAggregateHTML = (aggregates: any[], filters: any) => {
       <div class="header">
         <h2>শাহ্ নেয়ামত (রহ:) কেজি এন্ড হাই স্কুল</h2>
           <p>১নং বোর্ড বাজার, চরলক্ষ্যা, কর্ণফুলী, চট্টগ্রাম || স্থাপিত: ২০০৪</p>
-        <p>চূড়ান্ত মূল্যায়ন ফলাফল | শ্রেণি: ${filters.className} | শিক্ষাবর্ষ: ${filters.academicYear}</p>
+        <p>চূড়ান্ত মূল্যায়ন ফলাফল | শ্রেণি: ${filters.className} (সকল শিক্ষার্থী) | শিক্ষাবর্ষ: ${filters.academicYear}</p>
       </div>
       <table>
         <thead>

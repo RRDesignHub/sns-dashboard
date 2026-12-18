@@ -31,7 +31,6 @@ const ResultFiltersSection: React.FC<Props> = ({
   exams,
   classes,
   academicYears,
-  viewMode,
   isAggregateLoading,
   hasData,
   onSearchRegular,
